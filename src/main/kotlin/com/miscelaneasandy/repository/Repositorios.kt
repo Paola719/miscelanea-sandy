@@ -6,10 +6,12 @@ import java.time.LocalDateTime
 
 interface UsuarioRepository : JpaRepository<Usuario, Long> {
     fun findByUsuarioAndActivoTrue(usuario: String): Usuario?
+    fun existsByUsuario(usuario: String): Boolean
 }
 
 interface CategoriaRepository : JpaRepository<Categoria, Long> {
     fun findAllByOrderByNombreAsc(): List<Categoria>
+    fun existsByNombreIgnoreCase(nombre: String): Boolean
 }
 
 interface ProveedorRepository : JpaRepository<Proveedor, Long>

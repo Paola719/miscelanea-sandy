@@ -14,3 +14,13 @@ Thumbs.db
 .env
 *.log
 application-local.properties
+
+# Kotlin
+.kotlin/
+*.class
+hs_err_pid*
+
+# IntelliJ (salida de compilación y proyectos antiguos)
+out/
+*.ipr
+*.iws

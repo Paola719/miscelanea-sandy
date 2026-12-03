@@ -1,0 +1,57 @@
+# Miscelánea Sandy
+
+Sistema web de ventas e inventario para Miscelánea Sandy.
+
+## Stack y arquitectura
+
+- Kotlin 1.9, Spring Boot 3.3, Spring MVC + Thymeleaf + Bootstrap 5, Spring Security (BCrypt, roles `ADMIN` y `OPERADOR`), Spring Data JPA, MySQL y Maven.
+- Arquitectura en capas: `controller` → `service` → `repository` → `model`.
+
+## Reglas
+
+- La documentación en `docs/` es la fuente de verdad (`docs/Propuesta_proyecto_tienda_tia_Cap1a4_corregido.pdf`, sobre todo el Capítulo 4). Las tablas deben coincidir con el diccionario de datos y con `src/main/resources/schema.sql`.
+- No cambies el esquema ni los nombres de clases sin preguntar.
+- Código, nombres y mensajes en español.
+- Las entidades JPA son `class` normal (nunca `data class`).
+- El dinero siempre se maneja con `BigDecimal`.
+- Las contraseñas se guardan con BCrypt y nunca van escritas en el código.
+- Cada historia de usuario (HU) se implementa junto con sus pruebas de aceptación del documento convertidas en pruebas automáticas (JUnit 5, MockMvc y `@DataJpaTest`).
+
+## Definición de Terminado
+
+1. Compila.
+2. `mvn test` en verde.
+3. Criterios de validación de la HU cumplidos.
+4. Commit hecho.
+
+Pendientes del equipo (los pide el documento y se hacen fuera del código): revisión de otro integrante y presentación a la propietaria en la Revisión del Sprint.
+
+## Git
+
+- Commits pequeños con Conventional Commits en español que mencionen la HU, por ejemplo: `feat(productos): registrar producto (HU 3)`.
+- En ningún commit ni mensaje (incluidos los de pull request) se agregan líneas `Co-Authored-By`, `Generated with Claude Code` ni ninguna mención a Claude o Anthropic. Los commits son solo de la autora, con su `user.name` y `user.email` de git.
+- Una rama por sprint (`sprint-1`, `sprint-2`...) que se integra a `main` al terminar el sprint.
+
+## Entorno
+
+Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa con `.\mvnw.cmd`.
+
+```powershell
+.\mvnw.cmd compile          # compilar
+.\mvnw.cmd test             # pruebas
+.\mvnw.cmd spring-boot:run  # ejecutar (requiere MySQL)
+```
+
+## Pruebas
+
+- Toda prueba que use Spring lleva `@ActiveProfiles("test")` (H2 en modo MySQL); sin él intentaría conectarse a MySQL.
+- Con `@DataJpaTest` agrega `@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)` para respetar el modo MySQL.
+
+## Pendientes conocidos
+
+No corregirlos fuera de su momento:
+
+- **Vistas:** no existe `src/main/resources/templates/` (`login`, `productos/lista`, `productos/formulario`, `ventas/nueva`, `ventas/hoy`). Se crean en los pasos de cada HU.
+- **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
+- **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
+- **Pruebas de aceptación:** el documento marca las 10 como "Aprobada", pero aún no existen como pruebas automáticas. Se escriben con cada HU.

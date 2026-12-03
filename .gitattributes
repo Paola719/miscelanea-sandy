@@ -1,0 +1,4 @@
+# El wrapper debe conservar sus finales de línea en cualquier sistema
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.pdf binary
