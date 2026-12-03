@@ -1,0 +1,16 @@
+# Maven / compilados
+target/
+
+# IntelliJ / editores
+.idea/
+*.iml
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Secretos y logs
+.env
+*.log
+application-local.properties

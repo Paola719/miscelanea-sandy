@@ -1,0 +1,63 @@
+package com.miscelaneasandy.controller
+
+import com.miscelaneasandy.dto.VentaFormulario
+import com.miscelaneasandy.model.MetodoPago
+import com.miscelaneasandy.model.StockInsuficienteException
+import com.miscelaneasandy.repository.UsuarioRepository
+import com.miscelaneasandy.service.ProductoService
+import com.miscelaneasandy.service.VentaService
+import org.springframework.security.core.Authentication
+import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import java.math.BigDecimal
+
+@Controller
+@RequestMapping("/ventas")
+class VentaController(
+    private val ventaService: VentaService,
+    private val productoService: ProductoService,
+    private val usuarioRepository: UsuarioRepository
+) {
+
+    @GetMapping("/nueva")
+    fun nueva(model: Model): String {
+        model.addAttribute("productos", productoService.listar(null))
+        model.addAttribute("metodosPago", MetodoPago.entries)
+        model.addAttribute("formulario", VentaFormulario())
+        return "ventas/nueva"
+    }
+
+    @PostMapping("/registrar")
+    fun registrar(
+        @ModelAttribute formulario: VentaFormulario,
+        authentication: Authentication,
+        redirect: RedirectAttributes
+    ): String {
+        val usuario = usuarioRepository.findByUsuarioAndActivoTrue(authentication.name)
+            ?: return "redirect:/login"
+
+        return try {
+            val partidas = formulario.partidas.filter { it.cantidad > 0 }
+            val venta = ventaService.registrarVenta(usuario, partidas, formulario.metodoPago)
+            redirect.addFlashAttribute("exito", "Venta ${venta.folio} registrada. Total: $${venta.total}")
+            "redirect:/ventas/nueva"
+        } catch (e: StockInsuficienteException) {
+            redirect.addFlashAttribute("error", e.message)
+            "redirect:/ventas/nueva"
+        } catch (e: IllegalArgumentException) {
+            redirect.addFlashAttribute("error", e.message)
+            "redirect:/ventas/nueva"
+        }
+    }
+
+    // HU 11: historial de ventas del día
+    @GetMapping("/hoy")
+    fun ventasDelDia(model: Model): String {
+        val ventas = ventaService.ventasDelDia()
+        model.addAttribute("ventas", ventas)
+        model.addAttribute("totalDelDia", ventas.fold(BigDecimal.ZERO) { acc, v -> acc + v.total })
+        return "ventas/hoy"
+    }
+}

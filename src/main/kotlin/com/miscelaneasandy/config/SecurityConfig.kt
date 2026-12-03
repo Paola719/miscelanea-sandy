@@ -1,0 +1,41 @@
+package com.miscelaneasandy.config
+
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.web.SecurityFilterChain
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+
+    @Bean
+    fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
+
+    @Bean
+    fun filterChain(http: HttpSecurity): SecurityFilterChain {
+        http
+            .authorizeHttpRequests {
+                it.requestMatchers("/login", "/css/**", "/js/**").permitAll()
+                // Operador: solo consulta el catálogo y registra ventas
+                it.requestMatchers(HttpMethod.GET, "/productos").hasAnyRole("ADMIN", "OPERADOR")
+                it.requestMatchers("/ventas/**").hasAnyRole("ADMIN", "OPERADOR")
+                // Administradora: alta, edición y baja de productos, más los módulos de gestión
+                it.requestMatchers("/productos/**", "/proveedores/**", "/entradas/**",
+                    "/reportes/**", "/usuarios/**").hasRole("ADMIN")
+                it.anyRequest().authenticated()
+            }
+            .formLogin {
+                it.loginPage("/login")
+                    .defaultSuccessUrl("/productos", true)
+                    .failureUrl("/login?error")
+                    .permitAll()
+            }
+            .logout { it.logoutSuccessUrl("/login?logout").permitAll() }
+        return http.build()
+    }
+}

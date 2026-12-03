@@ -1,0 +1,64 @@
+package com.miscelaneasandy.service
+
+import com.miscelaneasandy.dto.PartidaVenta
+import com.miscelaneasandy.model.DetalleVenta
+import com.miscelaneasandy.model.MetodoPago
+import com.miscelaneasandy.model.Usuario
+import com.miscelaneasandy.model.Venta
+import com.miscelaneasandy.repository.ProductoRepository
+import com.miscelaneasandy.repository.VentaRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+@Service
+class VentaService(
+    private val ventaRepository: VentaRepository,
+    private val productoRepository: ProductoRepository
+) {
+    private val formatoFolio = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
+
+    /**
+     * Registra la venta completa en una sola transacción: si algún producto
+     * no tiene stock suficiente se lanza StockInsuficienteException y no se
+     * guarda nada (ni la venta ni los descuentos de inventario).
+     */
+    @Transactional
+    fun registrarVenta(usuario: Usuario, partidas: List<PartidaVenta>, metodoPago: MetodoPago): Venta {
+        require(partidas.isNotEmpty()) { "La venta debe incluir al menos un producto" }
+
+        val venta = Venta(folio = generarFolio(), usuario = usuario, metodoPago = metodoPago)
+
+        partidas.forEach { partida ->
+            require(partida.cantidad > 0) { "La cantidad debe ser mayor a cero" }
+            // Se vuelve a leer el producto de la BD para validar el stock real
+            val producto = productoRepository.findById(partida.idProducto)
+                .orElseThrow { IllegalArgumentException("Producto no encontrado: ${partida.idProducto}") }
+            require(producto.activo) { "El producto ${producto.nombre} está dado de baja" }
+
+            producto.descontarStock(partida.cantidad)
+            venta.agregarDetalle(DetalleVenta.de(producto, partida.cantidad))
+        }
+
+        venta.total = venta.calcularTotal()
+        return ventaRepository.save(venta)
+    }
+
+    @Transactional(readOnly = true)
+    fun ventasDelDia(fecha: LocalDate = LocalDate.now()): List<Venta> =
+        ventaRepository.findByFechaHoraBetweenOrderByFechaHoraDesc(
+            fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay()
+        )
+
+    // Folio legible con fecha y hora, p. ej. V-20261020101500123
+    private fun generarFolio(): String {
+        var folio = "V-" + LocalDateTime.now().format(formatoFolio)
+        while (ventaRepository.existsByFolio(folio)) {
+            Thread.sleep(1)
+            folio = "V-" + LocalDateTime.now().format(formatoFolio)
+        }
+        return folio
+    }
+}
