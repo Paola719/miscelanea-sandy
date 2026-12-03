@@ -12,6 +12,10 @@
                 Usuario o contraseña incorrectos
             </div>
 
+            <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                La sesión se cerró correctamente
+            </div>
+
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
                     <label for="username" class="form-label">Usuario</label>

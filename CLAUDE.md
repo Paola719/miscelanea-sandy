@@ -56,3 +56,4 @@ No corregirlos fuera de su momento:
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
 - **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
 - **Pruebas de aceptación:** el documento marca las 10 como "Aprobada", pero aún no existen como pruebas automáticas. Se escriben con cada HU.
+- **HU 2 sin prueba de aceptación:** el documento no tiene una propia para "Cerrar sesión" (las pruebas 1 y 2 son de la HU 1). Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.

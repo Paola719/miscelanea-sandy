@@ -5,6 +5,7 @@ import com.miscelaneasandy.model.Usuario
 import com.miscelaneasandy.repository.UsuarioRepository
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -13,11 +14,13 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.mock.web.MockHttpSession
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated
 import org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -100,6 +103,39 @@ class AutenticacionTest {
             status { isOk() }
             content { string(containsString("Sistema de ventas e inventario")) }
             content { string(not(containsString("Usuario o contraseña incorrectos"))) }
+            content { string(not(containsString("La sesión se cerró correctamente"))) }
+        }
+    }
+
+    // HU 2, criterio de validación: "Salir" termina la sesión y regresa al inicio de sesión
+    @Test
+    fun `al salir termina la sesion, avisa y exige volver a autenticarse`() {
+        val sesion = iniciarSesion("operador.prueba")
+        mockMvc.get("/productos") { session = sesion }.andExpect {
+            content { string(containsString("action=\"/logout\"")) }
+            content { string(containsString(">Salir</button>")) }
+        }
+
+        mockMvc.perform(post("/logout").session(sesion).with(csrf()))
+            .andExpect(redirectedUrl("/login?logout"))
+            .andExpect(unauthenticated())
+        assertTrue(sesion.isInvalid)
+
+        mockMvc.get("/login?logout").andExpect {
+            status { isOk() }
+            content { string(containsString("La sesión se cerró correctamente")) }
+        }
+        mockMvc.get("/productos") { session = sesion }.andExpect {
+            status { is3xxRedirection() }
+            redirectedUrlPattern("**/login")
+        }
+    }
+
+    @Test
+    fun `sin sesion no se puede entrar a productos`() {
+        mockMvc.get("/productos").andExpect {
+            status { is3xxRedirection() }
+            redirectedUrlPattern("**/login")
         }
     }
 

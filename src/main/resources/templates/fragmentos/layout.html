@@ -26,6 +26,9 @@
                     <a class="nav-link" th:href="@{/reportes}">Reportes</a>
                 </li>
             </ul>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
+            </form>
         </div>
     </div>
 </nav>
