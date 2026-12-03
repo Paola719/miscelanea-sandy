@@ -51,7 +51,8 @@ Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa c
 
 No corregirlos fuera de su momento:
 
-- **Vistas:** no existe `src/main/resources/templates/` (`login`, `productos/lista`, `productos/formulario`, `ventas/nueva`, `ventas/hoy`). Se crean en los pasos de cada HU.
+- **Vistas:** faltan `productos/formulario`, `ventas/nueva` y `ventas/hoy`, y `productos/lista` es provisional (solo título y barra). Se completan en los pasos de cada HU.
+- **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
 - **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
 - **Pruebas de aceptación:** el documento marca las 10 como "Aprobada", pero aún no existen como pruebas automáticas. Se escriben con cada HU.

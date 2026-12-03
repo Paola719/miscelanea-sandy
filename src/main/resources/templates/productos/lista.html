@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Catálogo de productos')}"></head>
+<body>
+<nav th:replace="~{fragmentos/layout :: barra}"></nav>
+
+<!-- Provisional: el listado se construye en la HU del catálogo -->
+<main class="container">
+    <h1 class="h3">Catálogo de productos</h1>
+</main>
+
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>
