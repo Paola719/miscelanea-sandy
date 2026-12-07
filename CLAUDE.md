@@ -62,5 +62,7 @@ No corregirlos fuera de su momento:
 - **HU 11 sin prueba de aceptación:** el documento no tiene una propia para "Consultar el historial de ventas del día". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
 - **Enlace "Reportes" sin pantalla:** el menú de la administradora apunta a `/reportes`, que todavía no existe. Se resuelve con las HU de reportes.
 - **Pruebas de aceptación:** el documento marca las 10 como "Aprobada". Las 10 ya son automáticas.
+- **HU 4 sin prueba de aceptación:** el documento no tiene una propia para "Editar un producto existente" (las pruebas 3 y 4 son de la HU 3). Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
+- **HU 5 sin prueba de aceptación:** el documento no tiene una propia para "Dar de baja un producto (baja lógica)". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
 - **HU 7 sin prueba de aceptación:** el documento no tiene una propia para "Clasificar productos por categoría". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
 - **HU 2 sin prueba de aceptación:** el documento no tiene una propia para "Cerrar sesión" (las pruebas 1 y 2 son de la HU 1). Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
