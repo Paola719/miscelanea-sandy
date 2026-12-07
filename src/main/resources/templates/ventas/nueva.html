@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/layout :: cabecera('Punto de venta')}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('ventas')}"></nav>
+
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Punto de venta', 'bi-cart3')}"></h1>
+
+    <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
+
+    <div class="d-flex justify-content-end mb-3" sec:authorize="hasRole('ADMIN')">
+        <a class="btn btn-outline-secondary" th:href="@{/ventas/hoy}">
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>Ventas del día
+        </a>
+    </div>
+
+    <th:block th:if="${#lists.isEmpty(productos)}">
+        <div th:replace="~{fragmentos/componentes :: vacio('bi-basket', 'No hay productos para vender',
+                          'Se necesitan productos activos y con existencia.')}"></div>
+    </th:block>
+
+    <form id="formulario-venta" th:unless="${#lists.isEmpty(productos)}" th:action="@{/ventas/registrar}"
+          method="post" autocomplete="off">
+        <!-- Venta que no se pudo registrar: el script la vuelve a poner en la tabla -->
+        <span th:each="previa : ${formulario.partidas}" class="partida-previa" hidden
+              th:attr="data-id=${previa.idProducto}, data-cantidad=${previa.cantidad}"></span>
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="tarjeta mb-3">
+                    <label for="buscador" class="form-label">Buscar producto</label>
+                    <input type="search" id="buscador" class="form-control" placeholder="Buscar producto..." autofocus>
+                    <div class="form-text">Escribe parte del nombre y presiona Enter para agregar el primero.</div>
+
+                    <!-- Productos que se pueden vender; el script los muestra según lo que se escribe -->
+                    <div id="resultados" class="list-group resultados mt-2" hidden>
+                        <button type="button" class="list-group-item list-group-item-action"
+                                th:each="p : ${productos}" hidden
+                                th:attr="data-id=${p.id}, data-nombre=${p.nombre}, data-precio=${p.precioVenta.toPlainString()},
+                                         data-existencia=${p.stockActual}">
+                            <strong th:text="${p.nombre}">Producto</strong>
+                            <span class="text-nowrap"
+                                  th:text="'$' + ${#numbers.formatDecimal(p.precioVenta, 1, 'COMMA', 2, 'POINT')}
+                                           + ' · hay ' + ${p.stockActual}">$0.00 · hay 0</span>
+                        </button>
+                    </div>
+                    <p id="sin-resultados" class="mt-2 mb-0" role="status" hidden>
+                        No hay productos disponibles con ese nombre.
+                    </p>
+                </div>
+
+                <div class="tarjeta">
+                    <div class="table-responsive">
+                        <table class="table table-hover tabla">
+                            <thead>
+                            <tr>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Cant.</th>
+                                <th scope="col" class="text-end">P. unitario</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                                <th scope="col"><span class="visually-hidden">Quitar</span></th>
+                            </tr>
+                            </thead>
+                            <tbody id="partidas"></tbody>
+                        </table>
+                    </div>
+                    <p id="venta-vacia" class="text-center text-secondary mt-3 mb-0">
+                        Todavía no hay productos en la venta.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="tarjeta resumen">
+                    <h2 class="h5">Resumen de venta</h2>
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between resumen-total mb-3" aria-live="polite">
+                        <span>Total</span>
+                        <span id="total">$0.00</span>
+                    </div>
+
+                    <label for="metodoPago" class="form-label">Método de pago</label>
+                    <select id="metodoPago" name="metodoPago" class="form-select mb-3">
+                        <option th:each="m : ${metodosPago}" th:value="${m.name()}"
+                                th:selected="${m == formulario.metodoPago}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(m.name()))}">Efectivo</option>
+                    </select>
+
+                    <div id="aviso" class="alerta alerta-error" role="alert" hidden></div>
+
+                    <button type="submit" id="registrar" class="btn btn-primary w-100">
+                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Registrar venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+<script th:src="@{/js/ventas.js}"></script>
+</body>
+</html>

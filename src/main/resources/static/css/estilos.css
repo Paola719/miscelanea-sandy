@@ -262,6 +262,34 @@ a {
     font-weight: 700;
 }
 
+/* ---------- Punto de venta ---------- */
+.resultados {
+    max-height: 18rem;
+    overflow-y: auto;
+}
+
+.resultados .list-group-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 48px;
+    align-items: center;
+}
+
+.campo-cantidad {
+    width: 6rem;
+}
+
+.resumen {
+    position: sticky;
+    top: 1rem;
+}
+
+.resumen-total {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
 /* ---------- Inicio de sesión ---------- */
 .pagina-login {
     background: linear-gradient(135deg, var(--color-principal-suave), var(--color-fondo) 50%, var(--color-acento-suave));

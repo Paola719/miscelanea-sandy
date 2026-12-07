@@ -51,14 +51,16 @@ Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa c
 
 No corregirlos fuera de su momento:
 
-- **Vistas:** faltan `ventas/nueva` y `ventas/hoy`. Se completan en los pasos de cada HU.
 - **Capítulo 4 desactualizado:** con las HU 3 a 7 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
 - **Mensajes del catálogo:** hay que reflejar en el documento los mensajes "No se encontraron productos que coincidan con ..." (HU 6) y "No hay productos en esta categoría" (HU 7).
 - **Página para el error 403:** cuando un usuario sin permiso entra a una pantalla se ve la página de error genérica de Spring; falta una página amable en español.
 - **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
 - **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
-- **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
-- **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
-- **Pruebas de aceptación:** el documento marca las 10 como "Aprobada". Ya son automáticas de la 1 a la 6; las demás se escriben con cada HU.
+- **Capítulo 4 y ventas:** con la HU 8 cambió el código que muestra el documento. `VentaController` ya no usa `UsuarioRepository` (busca al cajero con `VentaService`), ofrece solo productos activos y con existencia, ya no descarta las líneas con cantidad 0 (rechaza la venta) y avisa si una cantidad no es un número. `VentaService` recibe además `UsuarioRepository` y tiene `buscarCajero`. `ProductoService` tiene `disponiblesParaVenta`. Hay que actualizarlo en el documento.
+- **Capítulo 4 y ventas (HU 9):** además, `VentaService.registrarVenta` bloquea los productos con `ProductoRepository.buscarParaVender` (en orden de id) para que dos cajas no vendan las mismas piezas, y `VentaController` conserva la venta capturada tras un error de stock. Hay que actualizarlo en el documento.
+- **Capítulo 4 y HU 10 y 11:** `SecurityConfig` ahora deja `/ventas/hoy` solo a `ADMIN`; existe la pantalla `ventas/hoy` (el documento no tiene maqueta), el punto de venta tiene un botón "Ventas del día" para la administradora y el catálogo marca "¡Bajo!". Hay que actualizarlo en el documento.
+- **HU 11 sin prueba de aceptación:** el documento no tiene una propia para "Consultar el historial de ventas del día". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
+- **Enlace "Reportes" sin pantalla:** el menú de la administradora apunta a `/reportes`, que todavía no existe. Se resuelve con las HU de reportes.
+- **Pruebas de aceptación:** el documento marca las 10 como "Aprobada". Las 10 ya son automáticas.
 - **HU 7 sin prueba de aceptación:** el documento no tiene una propia para "Clasificar productos por categoría". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
 - **HU 2 sin prueba de aceptación:** el documento no tiene una propia para "Cerrar sesión" (las pruebas 1 y 2 son de la HU 1). Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.

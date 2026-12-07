@@ -6,6 +6,7 @@ import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.Usuario
 import com.miscelaneasandy.model.Venta
 import com.miscelaneasandy.repository.ProductoRepository
+import com.miscelaneasandy.repository.UsuarioRepository
 import com.miscelaneasandy.repository.VentaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -16,7 +17,8 @@ import java.time.format.DateTimeFormatter
 @Service
 class VentaService(
     private val ventaRepository: VentaRepository,
-    private val productoRepository: ProductoRepository
+    private val productoRepository: ProductoRepository,
+    private val usuarioRepository: UsuarioRepository
 ) {
     private val formatoFolio = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
 
@@ -29,13 +31,18 @@ class VentaService(
     fun registrarVenta(usuario: Usuario, partidas: List<PartidaVenta>, metodoPago: MetodoPago): Venta {
         require(partidas.isNotEmpty()) { "La venta debe incluir al menos un producto" }
 
+        // Se leen de la BD y se bloquean para que otra caja no venda las mismas piezas.
+        // Siempre en orden de id, para que dos ventas no se queden esperando una a la otra.
+        val productos = partidas.map { it.idProducto }.distinct().sorted()
+            .associateWith { productoRepository.buscarParaVender(it) }
+
         val venta = Venta(folio = generarFolio(), usuario = usuario, metodoPago = metodoPago)
 
         partidas.forEach { partida ->
             require(partida.cantidad > 0) { "La cantidad debe ser mayor a cero" }
-            // Se vuelve a leer el producto de la BD para validar el stock real
-            val producto = productoRepository.findById(partida.idProducto)
-                .orElseThrow { IllegalArgumentException("Producto no encontrado: ${partida.idProducto}") }
+            val producto = requireNotNull(productos[partida.idProducto]) {
+                "Producto no encontrado: ${partida.idProducto}"
+            }
             require(producto.activo) { "El producto ${producto.nombre} está dado de baja" }
 
             producto.descontarStock(partida.cantidad)
@@ -45,6 +52,11 @@ class VentaService(
         venta.total = venta.calcularTotal()
         return ventaRepository.save(venta)
     }
+
+    // Usuario con sesión iniciada que queda registrado en la venta
+    @Transactional(readOnly = true)
+    fun buscarCajero(nombreUsuario: String): Usuario? =
+        usuarioRepository.findByUsuarioAndActivoTrue(nombreUsuario)
 
     @Transactional(readOnly = true)
     fun ventasDelDia(fecha: LocalDate = LocalDate.now()): List<Venta> =

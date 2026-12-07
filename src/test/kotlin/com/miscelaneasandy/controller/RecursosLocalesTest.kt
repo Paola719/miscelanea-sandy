@@ -41,7 +41,8 @@ class RecursosLocalesTest {
     @Test
     @WithMockUser(roles = ["ADMIN"])
     fun `ninguna pantalla apunta a direcciones externas`() {
-        val recursos = recursosDe("/login") + recursosDe("/productos")
+        val recursos = recursosDe("/login") + recursosDe("/productos") + recursosDe("/ventas/nueva") +
+            recursosDe("/ventas/hoy")
 
         assertFalse(recursos.any { it.startsWith("http") || it.startsWith("//") }, recursos.toString())
     }
