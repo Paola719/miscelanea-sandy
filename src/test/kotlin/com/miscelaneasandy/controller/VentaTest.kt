@@ -3,6 +3,7 @@ package com.miscelaneasandy.controller
 import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.Producto
 import com.miscelaneasandy.model.Usuario
+import com.miscelaneasandy.model.Venta
 import com.miscelaneasandy.repository.CategoriaRepository
 import com.miscelaneasandy.repository.ProductoRepository
 import com.miscelaneasandy.repository.UsuarioRepository
@@ -12,6 +13,8 @@ import org.hamcrest.text.MatchesPattern.matchesPattern
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -25,6 +28,8 @@ import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 // Sin @Transactional: cada petición hace su propio commit o rollback, como en la tienda
 @SpringBootTest
@@ -221,5 +226,66 @@ class VentaTest {
         registrar(refresco to 1).andExpect { flash { attributeCount(1) } }
 
         puntoDeVenta().andExpect { content { string(not(containsString("partida-previa"))) } }
+    }
+
+    // ---------- HU 11: consultar el historial de ventas del día ----------
+
+    private val administradora = user("admin.prueba").roles("ADMIN")
+
+    private fun ventaGuardada(folio: String, fechaHora: LocalDateTime, total: String) =
+        ventaRepository.save(
+            Venta(folio = folio, fechaHora = fechaHora, usuario = cajero, total = BigDecimal(total))
+        )
+
+    private fun ventasDeHoy(): ResultActionsDsl = mockMvc.get("/ventas/hoy") { with(administradora) }
+
+    @Test
+    fun `muestra folio, hora, usuario y total de cada venta de hoy y la suma del dia`() {
+        val hoy = LocalDate.now()
+        ventaGuardada("V-MANANA", hoy.atTime(9, 15), "54.00")
+        ventaGuardada("V-TARDE", hoy.atTime(18, 40), "1200.50")
+        ventaGuardada("V-AYER", hoy.minusDays(1).atTime(12, 0), "999.00")
+
+        val html = ventasDeHoy().andExpect {
+            status { isOk() }
+            view { name("ventas/hoy") }
+            model { attribute("totalDelDia", BigDecimal("1254.50")) }
+        }.andReturn().response.contentAsString
+
+        val renglones = html.substringAfter("<tbody>").substringBefore("</tbody>")
+        val celdas = Regex("<td[^>]*>([^<]*)</td>").findAll(renglones).map { it.groupValues[1] }.toList()
+        assertEquals(
+            listOf(
+                "V-TARDE", "18:40", "cajero.controlador", "$1,200.50",
+                "V-MANANA", "09:15", "cajero.controlador", "$54.00"
+            ),
+            celdas
+        )
+        assertTrue(html.contains("$1,254.50"))
+        assertFalse(html.contains("V-AYER"))
+    }
+
+    @Test
+    fun `sin ventas hoy lo avisa y el total es cero`() {
+        ventasDeHoy().andExpect {
+            content { string(containsString("Aún no hay ventas hoy")) }
+            content { string(containsString("$0.00")) }
+        }
+    }
+
+    @Test
+    fun `el operador no puede ver las ventas del dia ni ve su enlace`() {
+        producto("Coca Cola 600 ml", "18.00", 10)
+
+        mockMvc.get("/ventas/hoy") { with(operador) }.andExpect { status { isForbidden() } }
+
+        puntoDeVenta().andExpect { content { string(not(containsString("/ventas/hoy"))) } }
+        mockMvc.get("/ventas/nueva") { with(administradora) }
+            .andExpect { content { string(containsString("href=\"/ventas/hoy\"")) } }
+    }
+
+    @Test
+    fun `sin sesion las ventas del dia llevan al inicio de sesion`() {
+        mockMvc.get("/ventas/hoy").andExpect { redirectedUrlPattern("**/login") }
     }
 }

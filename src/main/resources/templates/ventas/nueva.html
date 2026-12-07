@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragmentos/layout :: cabecera('Punto de venta')}"></head>
 <body class="pagina">
 <nav th:replace="~{fragmentos/layout :: barra('ventas')}"></nav>
@@ -8,6 +8,12 @@
     <h1 th:replace="~{fragmentos/componentes :: titulo('Punto de venta', 'bi-cart3')}"></h1>
 
     <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
+
+    <div class="d-flex justify-content-end mb-3" sec:authorize="hasRole('ADMIN')">
+        <a class="btn btn-outline-secondary" th:href="@{/ventas/hoy}">
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>Ventas del día
+        </a>
+    </div>
 
     <th:block th:if="${#lists.isEmpty(productos)}">
         <div th:replace="~{fragmentos/componentes :: vacio('bi-basket', 'No hay productos para vender',

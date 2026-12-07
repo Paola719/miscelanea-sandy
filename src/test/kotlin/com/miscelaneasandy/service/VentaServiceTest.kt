@@ -5,6 +5,7 @@ import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.Producto
 import com.miscelaneasandy.model.StockInsuficienteException
 import com.miscelaneasandy.model.Usuario
+import com.miscelaneasandy.model.Venta
 import com.miscelaneasandy.repository.DetalleVentaRepository
 import com.miscelaneasandy.repository.CategoriaRepository
 import com.miscelaneasandy.repository.ProductoRepository
@@ -23,6 +24,8 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
@@ -223,5 +226,21 @@ class VentaServiceTest {
         assertTrue(error.cause is StockInsuficienteException, error.cause.toString())
         assertEquals(0, existencia(jabon))
         assertEquals(1, ventaRepository.count())
+    }
+
+    // ---------- HU 11: consultar el historial de ventas del día ----------
+
+    private fun ventaGuardada(folio: String, fechaHora: LocalDateTime) =
+        ventaRepository.save(Venta(folio = folio, fechaHora = fechaHora, usuario = cajero))
+
+    @Test
+    fun `las ventas del dia salen de la mas reciente a la mas antigua y sin las de otros dias`() {
+        val hoy = LocalDate.now()
+        ventaGuardada("V-MANANA", hoy.atTime(9, 15))
+        ventaGuardada("V-TARDE", hoy.atTime(18, 40))
+        ventaGuardada("V-AYER", hoy.minusDays(1).atTime(23, 59))
+        ventaGuardada("V-INICIO", hoy.atStartOfDay())
+
+        assertEquals(listOf("V-TARDE", "V-MANANA", "V-INICIO"), ventaService.ventasDelDia().map { it.folio })
     }
 }

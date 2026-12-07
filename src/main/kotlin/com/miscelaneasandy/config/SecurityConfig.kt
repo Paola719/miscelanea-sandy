@@ -23,6 +23,8 @@ class SecurityConfig {
                 it.requestMatchers("/login", "/css/**", "/js/**", "/webjars/**").permitAll()
                 // Operador: solo consulta el catálogo y registra ventas
                 it.requestMatchers(HttpMethod.GET, "/productos").hasAnyRole("ADMIN", "OPERADOR")
+                // Las ventas del día y su total son solo para la administradora (va antes de /ventas/**)
+                it.requestMatchers("/ventas/hoy").hasRole("ADMIN")
                 it.requestMatchers("/ventas/**").hasAnyRole("ADMIN", "OPERADOR")
                 // Administradora: alta, edición y baja de productos, más los módulos de gestión
                 it.requestMatchers("/productos/**", "/proveedores/**", "/entradas/**",

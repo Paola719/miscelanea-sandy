@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Ventas del día')}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('ventas')}"></nav>
+
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Ventas del día', 'bi-receipt')}"></h1>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <span th:text="'Fecha: ' + ${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}">Fecha</span>
+        <a class="btn btn-primary" th:href="@{/ventas/nueva}">
+            <i class="bi bi-cart3 me-1" aria-hidden="true"></i>Ir al punto de venta
+        </a>
+    </div>
+
+    <div class="tarjeta d-flex justify-content-between resumen-total mb-3">
+        <span>Total del día</span>
+        <span th:text="'$' + ${#numbers.formatDecimal(totalDelDia, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+    </div>
+
+    <th:block th:if="${#lists.isEmpty(ventas)}">
+        <div th:replace="~{fragmentos/componentes :: vacio('bi-receipt', 'Aún no hay ventas hoy',
+                          'Cuando se registren ventas, aparecerán aquí.')}"></div>
+    </th:block>
+
+    <div th:unless="${#lists.isEmpty(ventas)}" class="tarjeta">
+        <div class="table-responsive">
+            <table class="table table-hover tabla">
+                <thead>
+                <tr>
+                    <th scope="col">Folio</th>
+                    <th scope="col">Hora</th>
+                    <th scope="col">Usuario</th>
+                    <th scope="col" class="text-end">Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${ventas}">
+                    <td th:text="${v.folio}">V-0</td>
+                    <td th:text="${#temporals.format(v.fechaHora, 'HH:mm')}">00:00</td>
+                    <td th:text="${v.usuario.usuario}">usuario</td>
+                    <td class="text-end"
+                        th:text="'$' + ${#numbers.formatDecimal(v.total, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>
