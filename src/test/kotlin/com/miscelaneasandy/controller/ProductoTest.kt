@@ -1,11 +1,15 @@
 package com.miscelaneasandy.controller
 
 import com.miscelaneasandy.model.Categoria
+import com.miscelaneasandy.model.Producto
+import com.miscelaneasandy.model.Proveedor
 import com.miscelaneasandy.repository.CategoriaRepository
 import com.miscelaneasandy.repository.ProductoRepository
+import com.miscelaneasandy.repository.ProveedorRepository
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -38,6 +42,9 @@ class ProductoTest {
     @Autowired
     private lateinit var categoriaRepository: CategoriaRepository
 
+    @Autowired
+    private lateinit var proveedorRepository: ProveedorRepository
+
     private val administradora = user("admin.prueba").roles("ADMIN")
     private val operador = user("operador.prueba").roles("OPERADOR")
 
@@ -68,6 +75,22 @@ class ProductoTest {
 
     private fun catalogo(quien: RequestPostProcessor = administradora): ResultActionsDsl =
         mockMvc.get("/productos") { with(quien) }
+
+    private fun productoExistente(activo: Boolean = true): Producto =
+        productoRepository.save(
+            Producto(
+                nombre = "Jabón de barra",
+                categoria = categoria,
+                proveedor = proveedorRepository.save(Proveedor(nombre = "Distribuidora Centro")),
+                precioCompra = BigDecimal("8.00"),
+                precioVenta = BigDecimal("11.00"),
+                stockActual = 10,
+                activo = activo
+            )
+        )
+
+    private fun cambiosDe(producto: Producto, vararg cambios: Pair<String, String>) =
+        datos("id" to producto.id.toString(), "nombre" to "Jabón de barra 200 g", *cambios)
 
     // ---------- HU 3: registrar un nuevo producto ----------
 
@@ -160,5 +183,88 @@ class ProductoTest {
         guardar(datos(), operador).andExpect { status { isForbidden() } }
 
         assertEquals(0, productoRepository.count())
+    }
+
+    // ---------- HU 4: editar un producto ----------
+
+    @Test
+    fun `los cambios se guardan y se reflejan en el catalogo`() {
+        val producto = productoExistente()
+        mockMvc.get("/productos/${producto.id}/editar") { with(administradora) }.andExpect {
+            status { isOk() }
+            content { string(containsString("Editar producto")) }
+            content { string(containsString("value=\"Jab&oacute;n de barra\"")) }
+        }
+
+        guardar(cambiosDe(producto, "precioVenta" to "13.50", "stockMinimo" to "3", "stockActual" to "7"))
+            .andExpect { redirectedUrl("/productos") }
+
+        val guardado = productoRepository.findAll().single()
+        assertEquals("Jabón de barra 200 g", guardado.nombre)
+        assertEquals(BigDecimal("13.50"), guardado.precioVenta)
+        assertEquals(3, guardado.stockMinimo)
+        assertEquals(7, guardado.stockActual)
+        catalogo().andExpect {
+            content { string(containsString("Jabón de barra 200 g")) }
+            content { string(containsString("$13.50")) }
+        }
+    }
+
+    @Test
+    fun `al editar se conservan el proveedor y el estado aunque se envien otros`() {
+        val producto = productoExistente()
+
+        guardar(cambiosDe(producto, "activo" to "false")).andExpect { redirectedUrl("/productos") }
+
+        val guardado = productoRepository.findById(producto.id!!).get()
+        assertEquals("Distribuidora Centro", guardado.proveedor?.nombre)
+        assertTrue(guardado.activo)
+    }
+
+    @Test
+    fun `con un campo obligatorio vacio no se guarda y se senala el campo`() {
+        val producto = productoExistente()
+
+        guardar(cambiosDe(producto, "precioVenta" to "")).andExpect {
+            view { name("productos/formulario") }
+            model { attributeHasFieldErrors("producto", "precioVenta") }
+            content { string(containsString("El precio de venta es obligatorio")) }
+            content { string(containsString("Editar producto")) }
+        }
+
+        val sinCambios = productoRepository.findById(producto.id!!).get()
+        assertEquals("Jabón de barra", sinCambios.nombre)
+        assertEquals(BigDecimal("11.00"), sinCambios.precioVenta)
+    }
+
+    @Test
+    fun `un producto dado de baja no se puede editar ni reactivar`() {
+        val producto = productoExistente(activo = false)
+        mockMvc.get("/productos/${producto.id}/editar") { with(administradora) }.andExpect {
+            redirectedUrl("/productos")
+            flash { attribute("error", "Producto no encontrado") }
+        }
+
+        guardar(cambiosDe(producto)).andExpect {
+            redirectedUrl("/productos")
+            flash { attribute("error", "Producto no encontrado") }
+        }
+
+        val sinCambios = productoRepository.findById(producto.id!!).get()
+        assertEquals("Jabón de barra", sinCambios.nombre)
+        assertFalse(sinCambios.activo)
+    }
+
+    @Test
+    fun `el operador no ve el boton Editar ni puede editar`() {
+        val producto = productoExistente()
+        val enlace = "href=\"/productos/${producto.id}/editar\""
+        catalogo().andExpect { content { string(containsString(enlace)) } }
+        catalogo(operador).andExpect { content { string(not(containsString(enlace))) } }
+
+        mockMvc.get("/productos/${producto.id}/editar") { with(operador) }.andExpect { status { isForbidden() } }
+        guardar(cambiosDe(producto), operador).andExpect { status { isForbidden() } }
+
+        assertEquals("Jabón de barra", productoRepository.findById(producto.id!!).get().nombre)
     }
 }

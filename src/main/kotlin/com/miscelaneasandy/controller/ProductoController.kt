@@ -65,6 +65,13 @@ class ProductoController(private val productoService: ProductoService) {
         return "redirect:/productos"
     }
 
+    // Id inexistente o producto dado de baja
+    @ExceptionHandler(NoSuchElementException::class)
+    fun productoNoEncontrado(redirect: RedirectAttributes): String {
+        redirect.addFlashAttribute("error", "Producto no encontrado")
+        return "redirect:/productos"
+    }
+
     @PostMapping("/{id}/baja")
     fun darDeBaja(@PathVariable id: Long, redirect: RedirectAttributes): String {
         productoService.darDeBaja(id)

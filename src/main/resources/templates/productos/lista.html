@@ -29,6 +29,7 @@
                     <th scope="col">Categoría</th>
                     <th scope="col" class="text-end">Precio de venta</th>
                     <th scope="col" class="text-end">Existencia</th>
+                    <th scope="col" class="text-end" sec:authorize="hasRole('ADMIN')">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -41,6 +42,11 @@
                     <td class="text-end"
                         th:text="'$' + ${#numbers.formatDecimal(p.precioVenta, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
                     <td class="text-end" th:text="${p.stockActual} + ' ' + ${p.unidadMedida}">0 pieza</td>
+                    <td class="text-end text-nowrap" sec:authorize="hasRole('ADMIN')">
+                        <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">
+                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                        </a>
+                    </td>
                 </tr>
                 </tbody>
             </table>

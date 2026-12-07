@@ -22,13 +22,29 @@ class ProductoService(
 
     @Transactional(readOnly = true)
     fun buscarPorId(id: Long): Producto =
-        productoRepository.findById(id).orElseThrow { IllegalArgumentException("Producto no encontrado: $id") }
+        productoRepository.findById(id).filter { it.activo }
+            .orElseThrow { NoSuchElementException("Producto no encontrado: $id") }
 
     @Transactional(readOnly = true)
     fun categorias(): List<Categoria> = categoriaRepository.findAllByOrderByNombreAsc()
 
+    // Alta o edición. Al editar solo se copian los campos del formulario: el proveedor y el
+    // estado (activo) del producto guardado se conservan.
     @Transactional
-    fun guardar(producto: Producto): Producto = productoRepository.save(producto)
+    fun guardar(producto: Producto): Producto {
+        producto.descripcion = producto.descripcion?.trim()?.ifEmpty { null }
+        val id = producto.id ?: return productoRepository.save(producto)
+        val existente = buscarPorId(id)
+        existente.nombre = producto.nombre
+        existente.descripcion = producto.descripcion
+        existente.categoria = producto.categoria
+        existente.precioCompra = producto.precioCompra
+        existente.precioVenta = producto.precioVenta
+        existente.stockActual = producto.stockActual
+        existente.stockMinimo = producto.stockMinimo
+        existente.unidadMedida = producto.unidadMedida
+        return productoRepository.save(existente)
+    }
 
     // Baja lógica: no se borra el registro para no romper el historial de ventas
     @Transactional
