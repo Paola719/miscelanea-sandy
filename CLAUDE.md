@@ -54,6 +54,7 @@ No corregirlos fuera de su momento:
 - **Vistas:** faltan `ventas/nueva` y `ventas/hoy`. Se completan en los pasos de cada HU.
 - **Capítulo 4 desactualizado:** con las HU 3 a 7 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
 - **Mensajes del catálogo:** hay que reflejar en el documento los mensajes "No se encontraron productos que coincidan con ..." (HU 6) y "No hay productos en esta categoría" (HU 7).
+- **Página para el error 403:** cuando un usuario sin permiso entra a una pantalla se ve la página de error genérica de Spring; falta una página amable en español.
 - **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
 - **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
