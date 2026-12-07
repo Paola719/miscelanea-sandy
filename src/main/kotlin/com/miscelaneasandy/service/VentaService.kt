@@ -6,6 +6,7 @@ import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.Usuario
 import com.miscelaneasandy.model.Venta
 import com.miscelaneasandy.repository.ProductoRepository
+import com.miscelaneasandy.repository.UsuarioRepository
 import com.miscelaneasandy.repository.VentaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -16,7 +17,8 @@ import java.time.format.DateTimeFormatter
 @Service
 class VentaService(
     private val ventaRepository: VentaRepository,
-    private val productoRepository: ProductoRepository
+    private val productoRepository: ProductoRepository,
+    private val usuarioRepository: UsuarioRepository
 ) {
     private val formatoFolio = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")
 
@@ -45,6 +47,11 @@ class VentaService(
         venta.total = venta.calcularTotal()
         return ventaRepository.save(venta)
     }
+
+    // Usuario con sesión iniciada que queda registrado en la venta
+    @Transactional(readOnly = true)
+    fun buscarCajero(nombreUsuario: String): Usuario? =
+        usuarioRepository.findByUsuarioAndActivoTrue(nombreUsuario)
 
     @Transactional(readOnly = true)
     fun ventasDelDia(fecha: LocalDate = LocalDate.now()): List<Venta> =

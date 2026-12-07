@@ -20,6 +20,11 @@ class ProductoService(
         return if (idCategoria == null) productos else productos.filter { it.categoria?.id == idCategoria }
     }
 
+    // Punto de venta: solo se ofrecen productos activos y con existencia
+    @Transactional(readOnly = true)
+    fun disponiblesParaVenta(): List<Producto> =
+        productoRepository.findByActivoTrueOrderByNombreAsc().filter { it.stockActual > 0 }
+
     @Transactional(readOnly = true)
     fun buscarPorId(id: Long): Producto =
         productoRepository.findById(id).filter { it.activo }
