@@ -8,6 +8,7 @@ import org.springframework.ui.Model
 import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import org.springframework.web.util.UriComponentsBuilder
 
 @Controller
 @RequestMapping("/productos")
@@ -28,6 +29,7 @@ class ProductoController(private val productoService: ProductoService) {
         model.addAttribute("productos", productos)
         model.addAttribute("categorias", productoService.categorias())
         model.addAttribute("q", q)
+        model.addAttribute("filtros", consulta(q))
         if (productos.isEmpty() && !q.isNullOrBlank()) {
             model.addAttribute("mensaje", "No se encontraron productos que coincidan con \"$q\"")
         }
@@ -42,7 +44,12 @@ class ProductoController(private val productoService: ProductoService) {
     }
 
     @GetMapping("/{id}/editar")
-    fun editar(@PathVariable id: Long, model: Model): String {
+    fun editar(
+        @PathVariable id: Long,
+        @RequestParam(required = false) q: String?,
+        model: Model
+    ): String {
+        conservarBusqueda(q, model)
         model.addAttribute("producto", productoService.buscarPorId(id))
         model.addAttribute("categorias", productoService.categorias())
         return "productos/formulario"
@@ -52,14 +59,18 @@ class ProductoController(private val productoService: ProductoService) {
     fun guardar(
         @Valid @ModelAttribute producto: Producto,
         resultado: BindingResult,
+        @RequestParam(required = false) q: String?,
         model: Model,
         redirect: RedirectAttributes
     ): String {
         if (resultado.hasErrors()) {
             // Regresa al formulario señalando los campos obligatorios que faltan
+            conservarBusqueda(q, model)
             model.addAttribute("categorias", productoService.categorias())
             return "productos/formulario"
         }
+        // Al editar se regresa a la búsqueda; un producto nuevo se muestra en el catálogo completo
+        if (producto.id != null) conservarBusqueda(q, redirect)
         productoService.guardar(producto)
         redirect.addFlashAttribute("exito", "Producto guardado correctamente")
         return "redirect:/productos"
@@ -73,9 +84,27 @@ class ProductoController(private val productoService: ProductoService) {
     }
 
     @PostMapping("/{id}/baja")
-    fun darDeBaja(@PathVariable id: Long, redirect: RedirectAttributes): String {
+    fun darDeBaja(
+        @PathVariable id: Long,
+        @RequestParam(required = false) q: String?,
+        redirect: RedirectAttributes
+    ): String {
         productoService.darDeBaja(id)
+        conservarBusqueda(q, redirect)
         redirect.addFlashAttribute("exito", "Producto dado de baja")
         return "redirect:/productos"
     }
+
+    private fun conservarBusqueda(q: String?, model: Model) {
+        model.addAttribute("filtros", consulta(q))
+    }
+
+    private fun conservarBusqueda(q: String?, redirect: RedirectAttributes) {
+        if (!q.isNullOrBlank()) redirect.addAttribute("q", q)
+    }
+
+    // Parte "?q=..." que se agrega a los enlaces y formularios para no perder la búsqueda
+    private fun consulta(q: String?): String =
+        if (q.isNullOrBlank()) ""
+        else UriComponentsBuilder.newInstance().queryParam("q", "{q}").encode().buildAndExpand(q).toUriString()
 }

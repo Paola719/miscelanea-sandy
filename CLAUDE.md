@@ -51,8 +51,9 @@ Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa c
 
 No corregirlos fuera de su momento:
 
-- **Vistas:** faltan `ventas/nueva` y `ventas/hoy`, y a `productos/lista` le faltan el buscador (HU 6) y el filtro por categoría (HU 7). Se completan en los pasos de cada HU.
+- **Vistas:** faltan `ventas/nueva` y `ventas/hoy`, y a `productos/lista` le falta el filtro por categoría (HU 7). Se completan en los pasos de cada HU.
 - **Capítulo 4 desactualizado:** con las HU 3 a 5 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
+- **Mensajes del catálogo:** hay que reflejar en el documento el mensaje "No se encontraron productos que coincidan con ..." (HU 6).
 - **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
 - **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.

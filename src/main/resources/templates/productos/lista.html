@@ -9,13 +9,32 @@
 
     <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
 
+    <form class="tarjeta mb-3" th:action="@{/productos}" method="get" role="search">
+        <div class="row g-3 align-items-end">
+            <div class="col-md">
+                <label for="q" class="form-label">Buscar por nombre</label>
+                <input type="search" id="q" name="q" class="form-control" th:value="${q}">
+            </div>
+            <div class="col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Buscar
+                </button>
+                <a class="btn btn-outline-secondary" th:href="@{/productos}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
     <div class="d-flex justify-content-end mb-3" sec:authorize="hasRole('ADMIN')">
         <a class="btn btn-primary" th:href="@{/productos/nuevo}">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo producto
         </a>
     </div>
 
-    <th:block th:if="${#lists.isEmpty(productos)}">
+    <th:block th:if="${mensaje}">
+        <div th:replace="~{fragmentos/componentes :: vacio('bi-search', 'Sin coincidencias', ${mensaje})}"></div>
+    </th:block>
+
+    <th:block th:if="${mensaje == null and #lists.isEmpty(productos)}">
         <div th:replace="~{fragmentos/componentes :: vacio('bi-basket', 'Aún no hay productos',
                           'Cuando se registren productos, aparecerán aquí.')}"></div>
     </th:block>
@@ -43,7 +62,7 @@
                         th:text="'$' + ${#numbers.formatDecimal(p.precioVenta, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
                     <td class="text-end" th:text="${p.stockActual} + ' ' + ${p.unidadMedida}">0 pieza</td>
                     <td class="text-end text-nowrap" sec:authorize="hasRole('ADMIN')">
-                        <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">
+                        <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})} + ${filtros}">
                             <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                         </a>
                         <button type="button" class="btn btn-peligro" data-bs-toggle="modal"
@@ -69,7 +88,7 @@
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-outline-secondary"
                                                 data-bs-dismiss="modal">Cancelar</button>
-                                        <form th:action="@{/productos/{id}/baja(id=${p.id})}" method="post">
+                                        <form th:action="@{/productos/{id}/baja(id=${p.id})} + ${filtros}" method="post">
                                             <button type="submit" class="btn btn-peligro">Sí, dar de baja</button>
                                         </form>
                                     </div>

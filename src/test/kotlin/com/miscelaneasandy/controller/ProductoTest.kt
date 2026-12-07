@@ -12,7 +12,10 @@ import com.miscelaneasandy.repository.ProveedorRepository
 import com.miscelaneasandy.repository.UsuarioRepository
 import com.miscelaneasandy.repository.VentaRepository
 import com.miscelaneasandy.service.VentaService
+import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.hasProperty
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -369,5 +372,88 @@ class ProductoTest {
         darDeBaja(producto, operador).andExpect { status { isForbidden() } }
 
         assertTrue(productoRepository.findById(producto.id!!).get().activo)
+    }
+
+    // ---------- HU 6: consultar el catálogo con buscador ----------
+
+    private fun crearProductos(vararg nombres: String): List<Producto> =
+        nombres.map {
+            productoRepository.save(
+                Producto(
+                    nombre = it,
+                    categoria = categoria,
+                    precioCompra = BigDecimal("10.00"),
+                    precioVenta = BigDecimal("15.00")
+                )
+            )
+        }
+
+    private fun buscar(texto: String, quien: RequestPostProcessor = administradora): ResultActionsDsl =
+        mockMvc.get("/productos") {
+            with(quien)
+            param("q", texto)
+        }
+
+    private fun ResultActionsDsl.muestra(vararg nombres: String) {
+        andExpect {
+            status { isOk() }
+            model { attribute("productos", contains<Any>(*nombres.map { hasProperty<Any>("nombre", equalTo(it)) }.toTypedArray())) }
+        }
+    }
+
+    // Prueba de aceptación 5
+    @Test
+    fun `buscar COCA muestra solo los productos que contienen coca sin distinguir mayusculas`() {
+        crearProductos("Coca-Cola 600 ml", "Galletas de coco", "Refresco COCA light")
+
+        buscar("COCA").muestra("Coca-Cola 600 ml", "Refresco COCA light")
+        buscar("COCA").andExpect { content { string(not(containsString("Galletas de coco"))) } }
+        buscar("coca", operador).muestra("Coca-Cola 600 ml", "Refresco COCA light")
+    }
+
+    // Prueba de aceptación 6
+    @Test
+    fun `sin coincidencias no muestra productos y avisa`() {
+        crearProductos("Coca-Cola 600 ml")
+
+        buscar("xyz").andExpect {
+            model { attribute("productos", emptyList<Producto>()) }
+            content { string(containsString("No se encontraron productos que coincidan con &quot;xyz&quot;")) }
+            content { string(not(containsString("Coca-Cola"))) }
+            content { string(not(containsString("Aún no hay productos"))) }
+        }
+    }
+
+    @Test
+    fun `la busqueda se conserva en los enlaces de editar, cancelar y dar de baja`() {
+        val producto = crearProductos("Coca & Cola").single()
+        val filtros = "?q=coca%20%26"
+
+        buscar("coca &").andExpect {
+            content { string(containsString("href=\"/productos/${producto.id}/editar$filtros\"")) }
+            content { string(containsString("action=\"/productos/${producto.id}/baja$filtros\"")) }
+        }
+        mockMvc.get("/productos/${producto.id}/editar") {
+            with(administradora)
+            param("q", "coca &")
+        }.andExpect {
+            content { string(containsString("action=\"/productos/guardar$filtros\"")) }
+            content { string(containsString("href=\"/productos$filtros\"")) }
+        }
+    }
+
+    @Test
+    fun `despues de editar o dar de baja se regresa a la misma busqueda`() {
+        val producto = crearProductos("Coca-Cola 600 ml").single()
+
+        guardar(datos("id" to producto.id.toString(), "q" to "coca"))
+            .andExpect { redirectedUrl("/productos?q=coca") }
+        guardar(datos("nombre" to "Agua 1 L", "q" to "coca"))
+            .andExpect { redirectedUrl("/productos") }
+        mockMvc.post("/productos/${producto.id}/baja") {
+            with(administradora)
+            with(csrf())
+            param("q", "coca")
+        }.andExpect { redirectedUrl("/productos?q=coca") }
     }
 }
