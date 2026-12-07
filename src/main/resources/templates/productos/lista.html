@@ -46,6 +46,36 @@
                         <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})}">
                             <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
                         </a>
+                        <button type="button" class="btn btn-peligro" data-bs-toggle="modal"
+                                th:attr="data-bs-target='#baja-' + ${p.id}">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Dar de baja
+                        </button>
+
+                        <!-- Confirmación: solo "Sí, dar de baja" envía la petición -->
+                        <div class="modal fade text-start text-wrap" th:id="'baja-' + ${p.id}" tabindex="-1"
+                             th:attr="aria-labelledby='titulo-baja-' + ${p.id}" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h2 class="modal-title h5" th:id="'titulo-baja-' + ${p.id}">Dar de baja</h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                aria-label="Cerrar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>¿Quieres dar de baja <strong th:text="${p.nombre}">el producto</strong>?</p>
+                                        <p class="mb-0">Dejará de aparecer en el catálogo. Sus ventas anteriores se
+                                            conservan.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">Cancelar</button>
+                                        <form th:action="@{/productos/{id}/baja(id=${p.id})}" method="post">
+                                            <button type="submit" class="btn btn-peligro">Sí, dar de baja</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </td>
                 </tr>
                 </tbody>

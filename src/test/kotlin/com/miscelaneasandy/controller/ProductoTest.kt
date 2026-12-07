@@ -1,15 +1,22 @@
 package com.miscelaneasandy.controller
 
+import com.miscelaneasandy.dto.PartidaVenta
 import com.miscelaneasandy.model.Categoria
+import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.Producto
 import com.miscelaneasandy.model.Proveedor
+import com.miscelaneasandy.model.Usuario
 import com.miscelaneasandy.repository.CategoriaRepository
 import com.miscelaneasandy.repository.ProductoRepository
 import com.miscelaneasandy.repository.ProveedorRepository
+import com.miscelaneasandy.repository.UsuarioRepository
+import com.miscelaneasandy.repository.VentaRepository
+import com.miscelaneasandy.service.VentaService
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -44,6 +51,15 @@ class ProductoTest {
 
     @Autowired
     private lateinit var proveedorRepository: ProveedorRepository
+
+    @Autowired
+    private lateinit var usuarioRepository: UsuarioRepository
+
+    @Autowired
+    private lateinit var ventaRepository: VentaRepository
+
+    @Autowired
+    private lateinit var ventaService: VentaService
 
     private val administradora = user("admin.prueba").roles("ADMIN")
     private val operador = user("operador.prueba").roles("OPERADOR")
@@ -266,5 +282,92 @@ class ProductoTest {
         guardar(cambiosDe(producto), operador).andExpect { status { isForbidden() } }
 
         assertEquals("Jabón de barra", productoRepository.findById(producto.id!!).get().nombre)
+    }
+
+    // ---------- HU 5: dar de baja un producto (baja lógica) ----------
+
+    private fun darDeBaja(producto: Producto, quien: RequestPostProcessor = administradora): ResultActionsDsl =
+        mockMvc.post("/productos/${producto.id}/baja") {
+            with(quien)
+            with(csrf())
+        }
+
+    private fun vender(producto: Producto) =
+        ventaService.registrarVenta(
+            usuarioRepository.save(
+                // El hash no importa: esta prueba no inicia sesión
+                Usuario(nombre = "Cajera", usuario = "cajera.prueba", contrasenaHash = "sin-uso")
+            ),
+            listOf(PartidaVenta(producto.id!!, 2)),
+            MetodoPago.EFECTIVO
+        )
+
+    @Test
+    fun `la baja es logica y el producto deja de aparecer en el catalogo`() {
+        val producto = productoExistente()
+        catalogo().andExpect { content { string(containsString("Jabón de barra")) } }
+
+        darDeBaja(producto).andExpect {
+            redirectedUrl("/productos")
+            flash { attribute("exito", "Producto dado de baja") }
+        }
+
+        assertEquals(1, productoRepository.count())
+        assertFalse(productoRepository.findById(producto.id!!).get().activo)
+        catalogo().andExpect { content { string(not(containsString("Jabón de barra"))) } }
+        catalogo(operador).andExpect { content { string(not(containsString("Jabón de barra"))) } }
+    }
+
+    @Test
+    fun `las ventas anteriores se conservan y el producto ya no se puede vender`() {
+        val producto = productoExistente()
+        val venta = vender(producto)
+
+        darDeBaja(producto)
+
+        val detalle = ventaRepository.findById(venta.id!!).get().detalles.single()
+        assertEquals(producto.id, detalle.producto?.id)
+        assertEquals(BigDecimal("22.00"), detalle.subtotal)
+        assertThrows(IllegalArgumentException::class.java) {
+            ventaService.registrarVenta(venta.usuario!!, listOf(PartidaVenta(producto.id!!, 1)), MetodoPago.EFECTIVO)
+        }
+    }
+
+    @Test
+    fun `el catalogo pide confirmacion antes de dar de baja`() {
+        val producto = productoExistente()
+
+        catalogo().andExpect {
+            // El botón de la fila solo abre la confirmación; el envío está dentro de ella
+            content { string(containsString("data-bs-target=\"#baja-${producto.id}\"")) }
+            content { string(containsString("id=\"baja-${producto.id}\"")) }
+            content { string(containsString("¿Quieres dar de baja")) }
+            content { string(containsString("action=\"/productos/${producto.id}/baja\"")) }
+        }
+    }
+
+    @Test
+    fun `dar de baja un producto que no existe avisa sin fallar`() {
+        mockMvc.post("/productos/999999/baja") {
+            with(administradora)
+            with(csrf())
+        }.andExpect {
+            redirectedUrl("/productos")
+            flash { attribute("error", "Producto no encontrado") }
+        }
+    }
+
+    @Test
+    fun `el operador no ve el boton Dar de baja ni puede darlo de baja`() {
+        val producto = productoExistente()
+        catalogo(operador).andExpect {
+            content { string(containsString("Jabón de barra")) }
+            content { string(not(containsString("Dar de baja"))) }
+            content { string(not(containsString("/baja"))) }
+        }
+
+        darDeBaja(producto, operador).andExpect { status { isForbidden() } }
+
+        assertTrue(productoRepository.findById(producto.id!!).get().activo)
     }
 }

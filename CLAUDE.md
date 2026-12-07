@@ -51,7 +51,9 @@ Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa c
 
 No corregirlos fuera de su momento:
 
-- **Vistas:** faltan `productos/formulario`, `ventas/nueva` y `ventas/hoy`, y `productos/lista` es provisional (solo título y barra). Se completan en los pasos de cada HU.
+- **Vistas:** faltan `ventas/nueva` y `ventas/hoy`, y a `productos/lista` le faltan el buscador (HU 6) y el filtro por categoría (HU 7). Se completan en los pasos de cada HU.
+- **Capítulo 4 desactualizado:** con las HU 3 a 5 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
+- **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
 - **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
 - **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
