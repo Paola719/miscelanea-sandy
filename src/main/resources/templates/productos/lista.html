@@ -15,6 +15,14 @@
                 <label for="q" class="form-label">Buscar por nombre</label>
                 <input type="search" id="q" name="q" class="form-control" th:value="${q}">
             </div>
+            <div class="col-md-4">
+                <label for="categoria" class="form-label">Categoría</label>
+                <select id="categoria" name="categoria" class="form-select" onchange="this.form.requestSubmit()">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                            th:selected="${c.id == idCategoria}"></option>
+                </select>
+            </div>
             <div class="col-md-auto d-flex gap-2">
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-search me-1" aria-hidden="true"></i>Buscar

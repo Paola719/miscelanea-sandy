@@ -29,9 +29,12 @@ class ProductoController(private val productoService: ProductoService) {
         model.addAttribute("productos", productos)
         model.addAttribute("categorias", productoService.categorias())
         model.addAttribute("q", q)
-        model.addAttribute("filtros", consulta(q))
+        model.addAttribute("idCategoria", categoria)
+        conservarFiltros(q, categoria, model)
         if (productos.isEmpty() && !q.isNullOrBlank()) {
             model.addAttribute("mensaje", "No se encontraron productos que coincidan con \"$q\"")
+        } else if (productos.isEmpty() && categoria != null) {
+            model.addAttribute("mensaje", "No hay productos en esta categoría")
         }
         return "productos/lista"
     }
@@ -47,9 +50,10 @@ class ProductoController(private val productoService: ProductoService) {
     fun editar(
         @PathVariable id: Long,
         @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) filtroCategoria: Long?,
         model: Model
     ): String {
-        conservarBusqueda(q, model)
+        conservarFiltros(q, filtroCategoria, model)
         model.addAttribute("producto", productoService.buscarPorId(id))
         model.addAttribute("categorias", productoService.categorias())
         return "productos/formulario"
@@ -60,17 +64,18 @@ class ProductoController(private val productoService: ProductoService) {
         @Valid @ModelAttribute producto: Producto,
         resultado: BindingResult,
         @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) filtroCategoria: Long?,
         model: Model,
         redirect: RedirectAttributes
     ): String {
         if (resultado.hasErrors()) {
             // Regresa al formulario señalando los campos obligatorios que faltan
-            conservarBusqueda(q, model)
+            conservarFiltros(q, filtroCategoria, model)
             model.addAttribute("categorias", productoService.categorias())
             return "productos/formulario"
         }
-        // Al editar se regresa a la búsqueda; un producto nuevo se muestra en el catálogo completo
-        if (producto.id != null) conservarBusqueda(q, redirect)
+        // Al editar se regresa a los filtros; un producto nuevo se muestra en el catálogo completo
+        if (producto.id != null) conservarFiltros(q, filtroCategoria, redirect)
         productoService.guardar(producto)
         redirect.addFlashAttribute("exito", "Producto guardado correctamente")
         return "redirect:/productos"
@@ -87,24 +92,31 @@ class ProductoController(private val productoService: ProductoService) {
     fun darDeBaja(
         @PathVariable id: Long,
         @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) filtroCategoria: Long?,
         redirect: RedirectAttributes
     ): String {
         productoService.darDeBaja(id)
-        conservarBusqueda(q, redirect)
+        conservarFiltros(q, filtroCategoria, redirect)
         redirect.addFlashAttribute("exito", "Producto dado de baja")
         return "redirect:/productos"
     }
 
-    private fun conservarBusqueda(q: String?, model: Model) {
-        model.addAttribute("filtros", consulta(q))
+    // Enlaces para no perder la búsqueda ni la categoría. En editar, guardar y baja la categoría del
+    // filtro viaja como "filtroCategoria", porque "categoria" es un campo del producto.
+    private fun conservarFiltros(q: String?, idCategoria: Long?, model: Model) {
+        model.addAttribute("filtros", consulta(q, "filtroCategoria", idCategoria))
+        model.addAttribute("volver", consulta(q, "categoria", idCategoria))
     }
 
-    private fun conservarBusqueda(q: String?, redirect: RedirectAttributes) {
+    private fun conservarFiltros(q: String?, idCategoria: Long?, redirect: RedirectAttributes) {
         if (!q.isNullOrBlank()) redirect.addAttribute("q", q)
+        if (idCategoria != null) redirect.addAttribute("categoria", idCategoria)
     }
 
-    // Parte "?q=..." que se agrega a los enlaces y formularios para no perder la búsqueda
-    private fun consulta(q: String?): String =
-        if (q.isNullOrBlank()) ""
-        else UriComponentsBuilder.newInstance().queryParam("q", "{q}").encode().buildAndExpand(q).toUriString()
+    private fun consulta(q: String?, nombreCategoria: String, idCategoria: Long?): String {
+        val uri = UriComponentsBuilder.newInstance()
+        if (!q.isNullOrBlank()) uri.queryParam("q", "{q}")
+        if (idCategoria != null) uri.queryParam(nombreCategoria, idCategoria)
+        return uri.encode().buildAndExpand(mapOf("q" to q.orEmpty())).toUriString()
+    }
 }

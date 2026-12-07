@@ -61,4 +61,13 @@ class ProductoRepositoryTest {
 
         assertEquals(listOf("Coca-Cola 600 ml", "Refresco COCA light"), nombres)
     }
+
+    @Test
+    fun `la consulta por categoria regresa solo sus productos activos`() {
+        val deBebidas = productoRepository.findByActivoTrueAndCategoriaIdOrderByNombreAsc(bebidas.id!!)
+        val deLimpieza = productoRepository.findByActivoTrueAndCategoriaIdOrderByNombreAsc(limpieza.id!!)
+
+        assertEquals(listOf("Coca-Cola 600 ml", "Refresco COCA light"), deBebidas.map { it.nombre })
+        assertEquals(listOf("Jabón de barra"), deLimpieza.map { it.nombre })
+    }
 }

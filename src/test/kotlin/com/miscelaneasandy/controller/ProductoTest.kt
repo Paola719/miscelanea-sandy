@@ -16,6 +16,7 @@ import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.hasProperty
+import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -455,5 +456,100 @@ class ProductoTest {
             with(csrf())
             param("q", "coca")
         }.andExpect { redirectedUrl("/productos?q=coca") }
+    }
+
+    // ---------- HU 7: clasificar productos por categoría ----------
+
+    private fun categoriaLlamada(nombre: String): Categoria =
+        categoriaRepository.findAllByOrderByNombreAsc().first { it.nombre == nombre }
+
+    private fun crearEn(nombreCategoria: String, nombre: String): Producto =
+        productoRepository.save(
+            Producto(
+                nombre = nombre,
+                categoria = categoriaLlamada(nombreCategoria),
+                precioCompra = BigDecimal("10.00"),
+                precioVenta = BigDecimal("15.00")
+            )
+        )
+
+    private fun filtrar(nombreCategoria: String, texto: String = "", quien: RequestPostProcessor = administradora) =
+        mockMvc.get("/productos") {
+            with(quien)
+            param("q", texto)
+            param("categoria", categoriaLlamada(nombreCategoria).id.toString())
+        }
+
+    @Test
+    fun `al elegir una categoria el catalogo muestra solo sus productos`() {
+        crearEn("Bebidas", "Agua 1 L")
+        crearEn("Limpieza", "Cloro 1 L")
+
+        filtrar("Limpieza").muestra("Cloro 1 L")
+        filtrar("Bebidas", quien = operador).muestra("Agua 1 L")
+        filtrar("Limpieza").andExpect {
+            content { string(containsString("value=\"${categoriaLlamada("Limpieza").id}\" selected=\"selected\"")) }
+        }
+        mockMvc.get("/productos") {
+            with(administradora)
+            param("categoria", "")
+        }.andExpect { model { attribute("productos", hasSize<Any>(2)) } }
+    }
+
+    @Test
+    fun `la categoria se combina con el buscador`() {
+        crearEn("Bebidas", "Agua mineral")
+        crearEn("Bebidas", "Jugo de mango")
+        crearEn("Limpieza", "Agua de colonia")
+
+        filtrar("Bebidas", "agua").muestra("Agua mineral")
+    }
+
+    @Test
+    fun `una categoria sin productos lo avisa`() {
+        crearEn("Bebidas", "Agua 1 L")
+
+        filtrar("Botanas").andExpect {
+            model { attribute("productos", emptyList<Producto>()) }
+            content { string(containsString("No hay productos en esta categoría")) }
+        }
+    }
+
+    @Test
+    fun `la categoria elegida se conserva al editar, cancelar y dar de baja`() {
+        val producto = crearEn("Limpieza", "Cloro 1 L")
+        val limpieza = categoriaLlamada("Limpieza").id
+        val filtros = "?q=cloro&amp;filtroCategoria=$limpieza"
+
+        filtrar("Limpieza", "cloro").andExpect {
+            content { string(containsString("href=\"/productos/${producto.id}/editar$filtros\"")) }
+            content { string(containsString("action=\"/productos/${producto.id}/baja$filtros\"")) }
+        }
+        mockMvc.get("/productos/${producto.id}/editar") {
+            with(administradora)
+            param("q", "cloro")
+            param("filtroCategoria", limpieza.toString())
+        }.andExpect {
+            content { string(containsString("action=\"/productos/guardar$filtros\"")) }
+            content { string(containsString("href=\"/productos?q=cloro&amp;categoria=$limpieza\"")) }
+        }
+    }
+
+    @Test
+    fun `al guardar o dar de baja se regresa al filtro sin cambiar la categoria del producto`() {
+        val producto = crearEn("Limpieza", "Cloro 1 L")
+        val limpieza = categoriaLlamada("Limpieza").id
+        val destino = "/productos?categoria=$limpieza"
+
+        // El formulario manda Bebidas como categoría del producto y Limpieza como filtro
+        guardar(datos("id" to producto.id.toString(), "filtroCategoria" to limpieza.toString()))
+            .andExpect { redirectedUrl(destino) }
+        assertEquals(categoria.id, productoRepository.findById(producto.id!!).get().categoria?.id)
+
+        mockMvc.post("/productos/${producto.id}/baja") {
+            with(administradora)
+            with(csrf())
+            param("filtroCategoria", limpieza.toString())
+        }.andExpect { redirectedUrl(destino) }
     }
 }
