@@ -156,5 +156,17 @@
         if (evento.persisted) window.location.reload();
     });
 
+    // Si la venta anterior se rechazó, se recupera lo capturado para corregirlo
+    let faltantes = false;
+    formulario.querySelectorAll('.partida-previa').forEach(({dataset}) => {
+        const producto = productos.find(p => p.dataset.id === dataset.id);
+        if (producto) agregar(producto, Number(dataset.cantidad));
+        else faltantes = true;
+    });
+    if (faltantes) {
+        aviso.textContent = 'Se quitó de la venta un producto que ya no tiene existencia. Revísala antes de registrar.';
+        aviso.hidden = false;
+    }
+
     calcular();
 })();

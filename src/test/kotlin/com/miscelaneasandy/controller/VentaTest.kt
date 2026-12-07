@@ -8,6 +8,7 @@ import com.miscelaneasandy.repository.ProductoRepository
 import com.miscelaneasandy.repository.UsuarioRepository
 import com.miscelaneasandy.repository.VentaRepository
 import org.hamcrest.Matchers.containsString
+import org.hamcrest.text.MatchesPattern.matchesPattern
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -82,12 +83,11 @@ class VentaTest {
         mockMvc.post("/ventas/registrar") {
             with(operador)
             with(csrf())
-            param("metodoPago", "EFECTIVO")
             lineas.forEachIndexed { i, (producto, cantidad) ->
                 param("partidas[$i].idProducto", producto.id.toString())
                 param("partidas[$i].cantidad", cantidad.toString())
             }
-            extra.forEach { (nombre, valor) -> param(nombre, valor) }
+            (mapOf("metodoPago" to "EFECTIVO") + extra).forEach { (nombre, valor) -> param(nombre, valor) }
         }
 
     private fun existencia(producto: Producto) = productoRepository.findById(producto.id!!).get().stockActual
@@ -154,6 +154,7 @@ class VentaTest {
 
         val venta = ventaRepository.findAll().single()
         assertEquals(BigDecimal("94.00"), venta.total)
+        assertEquals(MetodoPago.TARJETA, venta.metodoPago)
         assertEquals("Venta ${venta.folio} registrada. Total: $94.00", resultado.flashMap["exito"])
     }
 
@@ -184,5 +185,41 @@ class VentaTest {
         val jabon = producto("Jabón Zote", "15.00", 10, activo = false)
 
         registrar(jabon to 1).rechazadaCon("El producto Jabón Zote está dado de baja")
+    }
+
+    // ---------- HU 9: actualizar el inventario al vender ----------
+
+    // Prueba de aceptación 8
+    @Test
+    fun `sin existencia suficiente se muestra Stock insuficiente y no se guarda nada`() {
+        val refresco = producto("Coca Cola 600 ml", "18.00", 10)
+        val jabon = producto("Jabón Zote", "15.00", 2)
+
+        val resultado = registrar(refresco to 3, jabon to 5, extra = mapOf("metodoPago" to "TARJETA"))
+        resultado.rechazadaCon("Stock insuficiente para Jabón Zote")
+
+        assertEquals(10, existencia(refresco))
+        assertEquals(2, existencia(jabon))
+
+        // La pantalla muestra el mensaje y conserva la venta capturada y el método de pago
+        val flash = resultado.andReturn().flashMap
+        mockMvc.get("/ventas/nueva") {
+            with(operador)
+            flash.forEach { (nombre, valor) -> flashAttr(nombre as String, valor!!) }
+        }.andExpect {
+            content { string(containsString("Stock insuficiente para Jabón Zote")) }
+            content { string(containsString("data-id=\"${refresco.id}\" data-cantidad=\"3\"")) }
+            content { string(containsString("data-id=\"${jabon.id}\" data-cantidad=\"5\"")) }
+            content { string(matchesPattern("(?s).*value=\"TARJETA\"\\s+selected.*")) }
+        }
+    }
+
+    @Test
+    fun `despues de una venta registrada la pantalla queda vacia`() {
+        val refresco = producto("Coca Cola 600 ml", "18.00", 10)
+
+        registrar(refresco to 1).andExpect { flash { attributeCount(1) } }
+
+        puntoDeVenta().andExpect { content { string(not(containsString("partida-previa"))) } }
     }
 }

@@ -24,7 +24,8 @@ class VentaController(
     fun nueva(model: Model): String {
         model.addAttribute("productos", productoService.disponiblesParaVenta())
         model.addAttribute("metodosPago", MetodoPago.entries)
-        model.addAttribute("formulario", VentaFormulario())
+        // Tras un error de stock llega la venta capturada, para corregirla sin empezar de nuevo
+        if (!model.containsAttribute("formulario")) model.addAttribute("formulario", VentaFormulario())
         return "ventas/nueva"
     }
 
@@ -49,6 +50,7 @@ class VentaController(
             "redirect:/ventas/nueva"
         } catch (e: StockInsuficienteException) {
             redirect.addFlashAttribute("error", e.message)
+            redirect.addFlashAttribute("formulario", formulario)
             "redirect:/ventas/nueva"
         } catch (e: IllegalArgumentException) {
             redirect.addFlashAttribute("error", e.message)

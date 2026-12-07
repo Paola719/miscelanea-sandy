@@ -16,6 +16,10 @@
 
     <form id="formulario-venta" th:unless="${#lists.isEmpty(productos)}" th:action="@{/ventas/registrar}"
           method="post" autocomplete="off">
+        <!-- Venta que no se pudo registrar: el script la vuelve a poner en la tabla -->
+        <span th:each="previa : ${formulario.partidas}" class="partida-previa" hidden
+              th:attr="data-id=${previa.idProducto}, data-cantidad=${previa.cantidad}"></span>
+
         <div class="row g-3">
             <div class="col-lg-8">
                 <div class="tarjeta mb-3">

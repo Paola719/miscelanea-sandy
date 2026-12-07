@@ -1,7 +1,11 @@
 package com.miscelaneasandy.repository
 
 import com.miscelaneasandy.model.*
+import jakarta.persistence.LockModeType
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import java.time.LocalDateTime
 
 interface UsuarioRepository : JpaRepository<Usuario, Long> {
@@ -20,6 +24,11 @@ interface ProductoRepository : JpaRepository<Producto, Long> {
     fun findByActivoTrueOrderByNombreAsc(): List<Producto>
     fun findByActivoTrueAndNombreContainingIgnoreCaseOrderByNombreAsc(texto: String): List<Producto>
     fun findByActivoTrueAndCategoriaIdOrderByNombreAsc(idCategoria: Long): List<Producto>
+
+    // Aparta el renglón (SELECT ... FOR UPDATE) hasta que termine la transacción de la venta
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Producto p where p.id = :id")
+    fun buscarParaVender(@Param("id") id: Long): Producto?
 }
 
 interface VentaRepository : JpaRepository<Venta, Long> {
