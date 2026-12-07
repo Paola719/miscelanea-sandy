@@ -552,4 +552,47 @@ class ProductoTest {
             param("filtroCategoria", limpieza.toString())
         }.andExpect { redirectedUrl(destino) }
     }
+
+    // ---------- HU 10: visualizar alerta de stock bajo ----------
+
+    private fun conExistencia(nombre: String, existencia: Int, minimo: Int) =
+        productoRepository.save(
+            Producto(
+                nombre = nombre,
+                categoria = categoria,
+                precioCompra = BigDecimal("10.00"),
+                precioVenta = BigDecimal("15.00"),
+                stockActual = existencia,
+                stockMinimo = minimo
+            )
+        )
+
+    // Renglón del catálogo que corresponde a un producto
+    private fun renglon(nombre: String, quien: RequestPostProcessor = administradora): String =
+        catalogo(quien).andReturn().response.contentAsString
+            .substringAfter("<tbody>")
+            .split("<tr")
+            .single { it.contains("<strong>$nombre</strong>") }
+
+    private val etiqueta = "<span class=\"etiqueta-stock-bajo\">¡Bajo!</span>"
+
+    // Prueba de aceptación 10
+    @Test
+    fun `con existencia igual o menor al minimo el producto se marca como Bajo`() {
+        conExistencia("Agua 1 L", existencia = 5, minimo = 5)
+        conExistencia("Cloro 1 L", existencia = 2, minimo = 5)
+        conExistencia("Jugo de mango", existencia = 0, minimo = 0)
+
+        listOf("Agua 1 L", "Cloro 1 L", "Jugo de mango").forEach {
+            assertTrue(renglon(it).contains(etiqueta), it)
+            assertTrue(renglon(it, operador).contains(etiqueta), it)
+        }
+    }
+
+    @Test
+    fun `con existencia mayor al minimo no se marca`() {
+        conExistencia("Agua 1 L", existencia = 6, minimo = 5)
+
+        assertFalse(renglon("Agua 1 L").contains("¡Bajo!"))
+    }
 }

@@ -68,7 +68,12 @@
                     <td th:text="${p.categoria.nombre}">Categoría</td>
                     <td class="text-end"
                         th:text="'$' + ${#numbers.formatDecimal(p.precioVenta, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
-                    <td class="text-end" th:text="${p.stockActual} + ' ' + ${p.unidadMedida}">0 pieza</td>
+                    <td class="text-end">
+                        <span th:text="${p.stockActual} + ' ' + ${p.unidadMedida}">0 pieza</span>
+                        <th:block th:if="${p.estaPorAgotarse()}">
+                            <span th:replace="~{fragmentos/componentes :: stockBajo}"></span>
+                        </th:block>
+                    </td>
                     <td class="text-end text-nowrap" sec:authorize="hasRole('ADMIN')">
                         <a class="btn btn-outline-secondary" th:href="@{/productos/{id}/editar(id=${p.id})} + ${filtros}">
                             <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
