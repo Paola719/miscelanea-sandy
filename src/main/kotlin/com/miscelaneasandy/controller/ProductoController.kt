@@ -13,6 +13,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes
 @RequestMapping("/productos")
 class ProductoController(private val productoService: ProductoService) {
 
+    // Los campos se vinculan sobre este objeto. Sin él, Spring usaría el constructor de Kotlin y un
+    // número vacío o mal escrito dejaría el formulario sin producto que mostrar.
+    @ModelAttribute("producto")
+    fun productoDelFormulario() = Producto()
+
     @GetMapping
     fun listar(
         @RequestParam(required = false) q: String?,
