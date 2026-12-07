@@ -20,7 +20,7 @@ class SecurityConfig {
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         http
             .authorizeHttpRequests {
-                it.requestMatchers("/login", "/css/**", "/js/**").permitAll()
+                it.requestMatchers("/login", "/css/**", "/js/**", "/webjars/**").permitAll()
                 // Operador: solo consulta el catálogo y registra ventas
                 it.requestMatchers(HttpMethod.GET, "/productos").hasAnyRole("ADMIN", "OPERADOR")
                 it.requestMatchers("/ventas/**").hasAnyRole("ADMIN", "OPERADOR")

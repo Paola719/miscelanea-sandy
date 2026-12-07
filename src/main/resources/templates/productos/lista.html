@@ -1,14 +1,22 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragmentos/layout :: cabecera('Catálogo de productos')}"></head>
-<body>
-<nav th:replace="~{fragmentos/layout :: barra}"></nav>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('productos')}"></nav>
 
 <!-- Provisional: el listado se construye en la HU del catálogo -->
-<main class="container">
-    <h1 class="h3">Catálogo de productos</h1>
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Catálogo de productos', 'bi-box-seam')}"></h1>
+
+    <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
+
+    <th:block th:if="${#lists.isEmpty(productos)}">
+        <div th:replace="~{fragmentos/componentes :: vacio('bi-basket', 'Aún no hay productos',
+                          'Cuando se registren productos, aparecerán aquí.')}"></div>
+    </th:block>
 </main>
 
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
 <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
 </body>
 </html>

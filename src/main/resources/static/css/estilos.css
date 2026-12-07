@@ -1,0 +1,291 @@
+/* Estilos compartidos. Los colores vienen de colores.css */
+
+/* ---------- Base ---------- */
+html {
+    font-size: 112.5%; /* letra base de 18 px para el equipo de mostrador */
+}
+
+body {
+    --bs-body-color: var(--color-texto);
+    --bs-body-bg: var(--color-fondo);
+    --bs-border-color: var(--color-borde);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+a {
+    color: var(--color-principal);
+}
+
+.pagina {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.contenido {
+    flex: 1;
+    padding-top: 1.75rem;
+    padding-bottom: 2.5rem;
+}
+
+.pie {
+    padding: 1rem;
+    border-top: 1px solid var(--color-borde);
+    color: var(--color-texto-suave);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.titulo-pagina {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 4px solid var(--color-acento);
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.titulo-pagina .bi {
+    color: var(--color-principal);
+}
+
+/* ---------- Barra de navegación ---------- */
+.barra {
+    background-color: var(--color-principal);
+    box-shadow: 0 2px 8px var(--color-sombra);
+}
+
+.barra .navbar-brand {
+    font-weight: 700;
+}
+
+.barra .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    color: var(--color-sobre-principal);
+}
+
+.barra .nav-link:hover,
+.barra .nav-link:focus-visible {
+    background-color: var(--color-principal-oscuro);
+    color: var(--color-sobre-principal);
+}
+
+.barra .nav-link.active {
+    background-color: var(--color-acento);
+    color: var(--color-texto);
+    font-weight: 600;
+}
+
+.sesion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-sobre-principal);
+}
+
+.sesion .bi-person-circle {
+    font-size: 1.6rem;
+}
+
+.sesion-rol {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+.btn-salir {
+    background-color: var(--color-superficie);
+    color: var(--color-principal-oscuro);
+    font-weight: 600;
+}
+
+.btn-salir:hover,
+.btn-salir:focus-visible {
+    background-color: var(--color-acento);
+    color: var(--color-texto);
+}
+
+.btn-salir .bi {
+    margin-right: 0.35rem;
+}
+
+/* ---------- Botones y campos ---------- */
+.btn {
+    min-height: 48px;
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--color-sobre-principal);
+    --bs-btn-bg: var(--color-principal);
+    --bs-btn-border-color: var(--color-principal);
+    --bs-btn-hover-color: var(--color-sobre-principal);
+    --bs-btn-hover-bg: var(--color-principal-oscuro);
+    --bs-btn-hover-border-color: var(--color-principal-oscuro);
+    --bs-btn-active-color: var(--color-sobre-principal);
+    --bs-btn-active-bg: var(--color-principal-oscuro);
+    --bs-btn-active-border-color: var(--color-principal-oscuro);
+    --bs-btn-disabled-color: var(--color-sobre-principal);
+    --bs-btn-disabled-bg: var(--color-principal);
+    --bs-btn-disabled-border-color: var(--color-principal);
+}
+
+.btn-peligro {
+    --bs-btn-color: var(--color-sobre-principal);
+    --bs-btn-bg: var(--color-peligro);
+    --bs-btn-border-color: var(--color-peligro);
+    --bs-btn-hover-color: var(--color-sobre-principal);
+    --bs-btn-hover-bg: var(--color-peligro-oscuro);
+    --bs-btn-hover-border-color: var(--color-peligro-oscuro);
+    --bs-btn-active-color: var(--color-sobre-principal);
+    --bs-btn-active-bg: var(--color-peligro-oscuro);
+    --bs-btn-active-border-color: var(--color-peligro-oscuro);
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 48px;
+    border-radius: 0.6rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-principal);
+}
+
+/* ---------- Tarjetas y tablas ---------- */
+.tarjeta {
+    padding: 1.5rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px var(--color-sombra);
+}
+
+/* Usar junto con las clases de Bootstrap: class="table table-hover tabla" */
+.tabla {
+    --bs-table-bg: var(--color-superficie);
+    --bs-table-hover-bg: var(--color-principal-suave);
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.tabla thead th {
+    --bs-table-bg: var(--color-principal-suave);
+    color: var(--color-principal-oscuro);
+    border-bottom: 2px solid var(--color-principal);
+}
+
+.tabla td,
+.tabla th {
+    padding: 0.8rem 0.75rem;
+}
+
+/* ---------- Alertas y etiquetas ---------- */
+.alerta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
+    border-left: 6px solid;
+    border-radius: 0.6rem;
+    font-weight: 600;
+}
+
+.alerta-exito {
+    background-color: var(--color-principal-suave);
+    border-color: var(--color-principal);
+    color: var(--color-principal-oscuro);
+}
+
+.alerta-error {
+    background-color: var(--color-peligro-suave);
+    border-color: var(--color-peligro);
+    color: var(--color-peligro-oscuro);
+}
+
+.etiqueta-stock-bajo {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--color-peligro);
+    color: var(--color-sobre-principal);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* ---------- Estado vacío ---------- */
+.estado-vacio {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--color-texto-suave);
+}
+
+.estado-vacio .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background-color: var(--color-acento-suave);
+    color: var(--color-texto);
+    font-size: 2.75rem;
+}
+
+.estado-vacio h2 {
+    color: var(--color-texto);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+/* ---------- Inicio de sesión ---------- */
+.pagina-login {
+    background: linear-gradient(135deg, var(--color-principal-suave), var(--color-fondo) 50%, var(--color-acento-suave));
+}
+
+.contenido-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.tarjeta-login {
+    width: 100%;
+    max-width: 420px;
+    padding: 2rem;
+}
+
+.logo-tienda {
+    font-size: 3.5rem;
+    line-height: 1.2;
+}
+
+.tarjeta-login .form-control,
+.tarjeta-login .btn {
+    min-height: 56px;
+}
