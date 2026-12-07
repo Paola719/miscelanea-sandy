@@ -51,7 +51,14 @@ Windows con PowerShell. Maven está instalado (`mvn`); el Maven Wrapper se usa c
 
 No corregirlos fuera de su momento:
 
-- **Vistas:** no existe `src/main/resources/templates/` (`login`, `productos/lista`, `productos/formulario`, `ventas/nueva`, `ventas/hoy`). Se crean en los pasos de cada HU.
+- **Vistas:** faltan `ventas/nueva` y `ventas/hoy`. Se completan en los pasos de cada HU.
+- **Capítulo 4 desactualizado:** con las HU 3 a 7 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
+- **Mensajes del catálogo:** hay que reflejar en el documento los mensajes "No se encontraron productos que coincidan con ..." (HU 6) y "No hay productos en esta categoría" (HU 7).
+- **Página para el error 403:** cuando un usuario sin permiso entra a una pantalla se ve la página de error genérica de Spring; falta una página amable en español.
+- **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
+- **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Permiso de `/ventas/hoy`:** hoy también entra `OPERADOR`; debe ser solo `ADMIN`. Se corrige en la HU 11.
 - **Capas:** `VentaController` usa `UsuarioRepository` directamente, sin pasar por `service`. Se resuelve en el sprint de ventas.
-- **Pruebas de aceptación:** el documento marca las 10 como "Aprobada", pero aún no existen como pruebas automáticas. Se escriben con cada HU.
+- **Pruebas de aceptación:** el documento marca las 10 como "Aprobada". Ya son automáticas de la 1 a la 6; las demás se escriben con cada HU.
+- **HU 7 sin prueba de aceptación:** el documento no tiene una propia para "Clasificar productos por categoría". Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.
+- **HU 2 sin prueba de aceptación:** el documento no tiene una propia para "Cerrar sesión" (las pruebas 1 y 2 son de la HU 1). Las pruebas automáticas salen de su criterio de Validación; falta agregarla al documento.

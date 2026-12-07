@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Inicio de sesión')}"></head>
+<body class="pagina pagina-login">
+<main class="contenido-login flex-grow-1">
+    <div class="tarjeta tarjeta-login">
+        <div class="text-center mb-4">
+            <div class="logo-tienda" aria-hidden="true">🏪</div>
+            <h1 class="h3 fw-bold mb-1">Miscelánea Sandy</h1>
+            <p class="text-secondary mb-0">Sistema de ventas e inventario</p>
+        </div>
+
+        <div th:if="${param.error}" class="alerta alerta-error" role="alert">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <span>Usuario o contraseña incorrectos</span>
+        </div>
+
+        <div th:if="${param.logout}" class="alerta alerta-exito" role="status">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>La sesión se cerró correctamente</span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario</label>
+                <input type="text" id="username" name="username" class="form-control form-control-lg"
+                       autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" id="password" name="password" class="form-control form-control-lg"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Iniciar sesión
+            </button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+</body>
+</html>

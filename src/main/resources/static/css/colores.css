@@ -1,0 +1,26 @@
+/* Paleta de Miscelánea Sandy: los colores se cambian solo en este archivo */
+:root {
+    /* Principal: verde */
+    --color-principal: #2e7d32;
+    --color-principal-oscuro: #1b5e20;
+    --color-principal-suave: #e8f5e9;
+
+    /* Acento: naranja (siempre con texto oscuro encima) */
+    --color-acento: #f59e0b;
+    --color-acento-suave: #fef3c7;
+
+    /* Fondos, texto y bordes */
+    --color-fondo: #faf8f3;
+    --color-superficie: #ffffff;
+    --color-texto: #1f2937;
+    --color-texto-suave: #4b5563;
+    --color-borde: #d6d3c9;
+    --color-sobre-principal: #ffffff;
+
+    /* Peligro y errores */
+    --color-peligro: #c62828;
+    --color-peligro-oscuro: #8e1c1c;
+    --color-peligro-suave: #fdecea;
+
+    --color-sombra: rgba(31, 41, 55, 0.12);
+}

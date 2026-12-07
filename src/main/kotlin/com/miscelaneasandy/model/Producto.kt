@@ -2,9 +2,11 @@ package com.miscelaneasandy.model
 
 import jakarta.persistence.*
 import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 
 class StockInsuficienteException(nombreProducto: String) :
@@ -19,9 +21,11 @@ class Producto(
     var id: Long? = null,
 
     @field:NotBlank(message = "El nombre es obligatorio")
+    @field:Size(max = 120, message = "El nombre admite hasta 120 caracteres")
     @Column(nullable = false, length = 120)
     var nombre: String = "",
 
+    @field:Size(max = 200, message = "La descripción admite hasta 200 caracteres")
     @Column(length = 200)
     var descripcion: String? = null,
 
@@ -36,11 +40,13 @@ class Producto(
 
     @field:NotNull(message = "El precio de compra es obligatorio")
     @field:DecimalMin(value = "0.00", message = "El precio de compra no puede ser negativo")
+    @field:Digits(integer = 8, fraction = 2, message = "El precio de compra admite hasta 8 enteros y 2 decimales")
     @Column(name = "precio_compra", nullable = false, precision = 10, scale = 2)
     var precioCompra: BigDecimal? = null,
 
     @field:NotNull(message = "El precio de venta es obligatorio")
     @field:DecimalMin(value = "0.00", message = "El precio de venta no puede ser negativo")
+    @field:Digits(integer = 8, fraction = 2, message = "El precio de venta admite hasta 8 enteros y 2 decimales")
     @Column(name = "precio_venta", nullable = false, precision = 10, scale = 2)
     var precioVenta: BigDecimal? = null,
 
@@ -52,6 +58,8 @@ class Producto(
     @Column(name = "stock_minimo", nullable = false)
     var stockMinimo: Int = 5,
 
+    @field:NotBlank(message = "La unidad de medida es obligatoria")
+    @field:Size(max = 20, message = "La unidad de medida admite hasta 20 caracteres")
     @Column(name = "unidad_medida", nullable = false, length = 20)
     var unidadMedida: String = "pieza",
 
