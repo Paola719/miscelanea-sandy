@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/layout :: cabecera('Página no encontrada')}"></head>
+<body class="pagina">
+<!-- Con sesión: la barra normal. Sin sesión: solo la marca (no usa datos del modelo) -->
+<nav th:replace="~{fragmentos/layout :: barra('')}" sec:authorize="isAuthenticated()"></nav>
+<nav class="navbar navbar-dark barra" sec:authorize="!isAuthenticated()">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/productos}">🏪 Miscelánea Sandy</a>
+    </div>
+</nav>
+
+<main class="container contenido">
+    <div class="tarjeta estado-vacio">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h1 class="h2">Página no encontrada</h1>
+        <p>La página que buscas no existe o ya no está disponible.</p>
+        <a class="btn btn-primary" th:href="@{/productos}">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver al catálogo
+        </a>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

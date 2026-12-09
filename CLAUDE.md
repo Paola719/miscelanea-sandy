@@ -53,7 +53,6 @@ No corregirlos fuera de su momento:
 
 - **Capítulo 4 desactualizado:** con las HU 3 a 7 cambió el código de `Producto`, `ProductoService` y `ProductoController`; hay que actualizarlo en el documento.
 - **Mensajes del catálogo:** hay que reflejar en el documento los mensajes "No se encontraron productos que coincidan con ..." (HU 6) y "No hay productos en esta categoría" (HU 7).
-- **Página para el error 403:** cuando un usuario sin permiso entra a una pantalla se ve la página de error genérica de Spring; falta una página amable en español.
 - **Existencia editable:** al editar un producto se puede cambiar la existencia. Se revisa cuando exista el registro de entradas de mercancía (HU posterior).
 - **Casilla "Recordar sesión":** la maqueta del login la incluye, pero se omitió porque ninguna HU la pide. Hay que quitarla de la figura en el documento, o agregarla como HU nueva si el equipo la quiere.
 - **Capítulo 4 y ventas:** con la HU 8 cambió el código que muestra el documento. `VentaController` ya no usa `UsuarioRepository` (busca al cajero con `VentaService`), ofrece solo productos activos y con existencia, ya no descarta las líneas con cantidad 0 (rechaza la venta) y avisa si una cantidad no es un número. `VentaService` recibe además `UsuarioRepository` y tiene `buscarCajero`. `ProductoService` tiene `disponiblesParaVenta`. Hay que actualizarlo en el documento.

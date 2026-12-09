@@ -20,7 +20,8 @@ class SecurityConfig {
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         http
             .authorizeHttpRequests {
-                it.requestMatchers("/login", "/css/**", "/js/**", "/webjars/**").permitAll()
+                // /error debe ser pública: así las páginas de error (403, 404...) se muestran sin redirigir a /login
+                it.requestMatchers("/login", "/error", "/css/**", "/js/**", "/webjars/**").permitAll()
                 // Operador: solo consulta el catálogo y registra ventas
                 it.requestMatchers(HttpMethod.GET, "/productos").hasAnyRole("ADMIN", "OPERADOR")
                 // Las ventas del día y su total son solo para la administradora (va antes de /ventas/**)
