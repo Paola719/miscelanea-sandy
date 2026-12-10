@@ -18,7 +18,9 @@ interface CategoriaRepository : JpaRepository<Categoria, Long> {
     fun existsByNombreIgnoreCase(nombre: String): Boolean
 }
 
-interface ProveedorRepository : JpaRepository<Proveedor, Long>
+interface ProveedorRepository : JpaRepository<Proveedor, Long> {
+    fun findAllByOrderByNombreAsc(): List<Proveedor>
+}
 
 interface ProductoRepository : JpaRepository<Producto, Long> {
     fun findByActivoTrueOrderByNombreAsc(): List<Producto>

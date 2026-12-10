@@ -8,7 +8,6 @@ import com.miscelaneasandy.repository.EntradaMercanciaRepository
 import com.miscelaneasandy.repository.ProductoRepository
 import com.miscelaneasandy.repository.ProveedorRepository
 import com.miscelaneasandy.repository.UsuarioRepository
-import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -52,5 +51,5 @@ class EntradaService(
         usuarioRepository.findByUsuarioAndActivoTrue(nombreUsuario)
 
     @Transactional(readOnly = true)
-    fun proveedores(): List<Proveedor> = proveedorRepository.findAll(Sort.by("nombre"))
+    fun proveedores(): List<Proveedor> = proveedorRepository.findAllByOrderByNombreAsc()
 }
