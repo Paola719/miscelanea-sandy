@@ -34,7 +34,11 @@ interface ProductoRepository : JpaRepository<Producto, Long> {
 }
 
 interface VentaRepository : JpaRepository<Venta, Long> {
-    fun findByFechaHoraBetweenOrderByFechaHoraDesc(desde: LocalDateTime, hasta: LocalDateTime): List<Venta>
+    // "desde" incluido y "hasta" excluido: una venta a las 00:00 cuenta solo en el día que empieza
+    fun findByFechaHoraGreaterThanEqualAndFechaHoraLessThanOrderByFechaHoraDesc(
+        desde: LocalDateTime,
+        hasta: LocalDateTime
+    ): List<Venta>
     fun existsByFolio(folio: String): Boolean
 
     // Trae la venta con sus líneas y productos para mostrar la nota

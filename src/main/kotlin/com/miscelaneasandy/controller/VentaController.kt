@@ -14,6 +14,8 @@ import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 @Controller
 @RequestMapping("/ventas")
@@ -59,6 +61,19 @@ class VentaController(
             redirect.addFlashAttribute("error", e.message)
             "redirect:/ventas/nueva"
         }
+    }
+
+    // HU 15: corte de caja. Sin fecha se muestra el día actual
+    @GetMapping("/corte")
+    fun corte(@RequestParam(required = false) fecha: String?, model: Model): String {
+        val dia = if (fecha.isNullOrBlank()) LocalDate.now() else try {
+            LocalDate.parse(fecha)
+        } catch (e: DateTimeParseException) {
+            model.addAttribute("error", "La fecha no es válida; se muestra el día de hoy")
+            LocalDate.now()
+        }
+        model.addAttribute("corte", ventaService.corteDeCaja(dia))
+        return "ventas/corte"
     }
 
     // HU 14: nota de venta

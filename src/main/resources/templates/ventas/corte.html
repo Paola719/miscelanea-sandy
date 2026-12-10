@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Corte de caja')}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('corte')}"></nav>
+
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Corte de caja', 'bi-cash-stack')}"></h1>
+
+    <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
+
+    <form class="tarjeta mb-3" th:action="@{/ventas/corte}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="fecha" class="form-label">Fecha</label>
+                <input type="date" id="fecha" name="fecha" class="form-control" th:value="${corte.fecha}">
+            </div>
+            <div class="col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Consultar
+                </button>
+                <a class="btn btn-outline-secondary" th:href="@{/ventas/corte}">Hoy</a>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${corte.numeroVentas == 0}" class="alerta alerta-error" role="status">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>No hay ventas registradas en esta fecha.</span>
+    </div>
+
+    <div class="tarjeta">
+        <h2 class="h5 mb-3" th:text="'Corte del ' + ${#temporals.format(corte.fecha, 'dd/MM/yyyy')}">Corte</h2>
+        <dl class="row mb-0">
+            <dt class="col-7">Número de ventas</dt>
+            <dd class="col-5 text-end" th:text="${corte.numeroVentas}">0</dd>
+            <dt class="col-7">Total en efectivo</dt>
+            <dd class="col-5 text-end"
+                th:text="'$' + ${#numbers.formatDecimal(corte.totalEfectivo, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt class="col-7">Total con tarjeta</dt>
+            <dd class="col-5 text-end"
+                th:text="'$' + ${#numbers.formatDecimal(corte.totalTarjeta, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt class="col-7 resumen-total border-top pt-2">Total general</dt>
+            <dd class="col-5 text-end resumen-total border-top pt-2 mb-0"
+                th:text="'$' + ${#numbers.formatDecimal(corte.totalGeneral, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+        </dl>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

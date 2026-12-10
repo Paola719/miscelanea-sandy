@@ -1,5 +1,6 @@
 package com.miscelaneasandy.service
 
+import com.miscelaneasandy.dto.CorteCaja
 import com.miscelaneasandy.dto.PartidaVenta
 import com.miscelaneasandy.model.DetalleVenta
 import com.miscelaneasandy.model.MetodoPago
@@ -10,6 +11,7 @@ import com.miscelaneasandy.repository.UsuarioRepository
 import com.miscelaneasandy.repository.VentaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -60,9 +62,18 @@ class VentaService(
 
     @Transactional(readOnly = true)
     fun ventasDelDia(fecha: LocalDate = LocalDate.now()): List<Venta> =
-        ventaRepository.findByFechaHoraBetweenOrderByFechaHoraDesc(
+        ventaRepository.findByFechaHoraGreaterThanEqualAndFechaHoraLessThanOrderByFechaHoraDesc(
             fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay()
         )
+
+    // HU 15: totales de un día separados por método de pago
+    @Transactional(readOnly = true)
+    fun corteDeCaja(fecha: LocalDate = LocalDate.now()): CorteCaja {
+        val ventas = ventasDelDia(fecha)
+        fun totalDe(metodo: MetodoPago) =
+            ventas.filter { it.metodoPago == metodo }.fold(BigDecimal.ZERO) { suma, venta -> suma + venta.total }
+        return CorteCaja(fecha, ventas.size, totalDe(MetodoPago.EFECTIVO), totalDe(MetodoPago.TARJETA))
+    }
 
     // HU 14: venta completa para la nota; null si no existe
     @Transactional(readOnly = true)
