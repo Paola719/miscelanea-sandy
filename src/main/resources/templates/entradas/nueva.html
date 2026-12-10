@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Entrada de mercancía')}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('entradas')}"></nav>
+
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Entrada de mercancía', 'bi-box-arrow-in-down')}"></h1>
+
+    <th:block th:replace="~{fragmentos/componentes :: alertas}"></th:block>
+
+    <th:block th:if="${#lists.isEmpty(productos)}">
+        <div th:replace="~{fragmentos/componentes :: vacio('bi-basket', 'No hay productos',
+                          'Registra primero un producto para poder recibir mercancía.')}"></div>
+    </th:block>
+
+    <!-- novalidate: los mensajes los pone el servidor junto a cada campo -->
+    <form class="tarjeta" th:unless="${#lists.isEmpty(productos)}" th:action="@{/entradas/guardar}"
+          th:object="${entrada}" method="post" novalidate>
+        <p class="text-secondary">Los campos con * son obligatorios.</p>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label for="idProducto" class="form-label">Producto *</label>
+                <select class="form-select" th:field="*{idProducto}" th:errorclass="is-invalid">
+                    <option value="">Selecciona un producto</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}"
+                            th:text="${p.nombre} + ' (hay ' + ${p.stockActual} + ')'"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{idProducto}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="cantidad" class="form-label">Cantidad *</label>
+                <input type="number" class="form-control" th:field="*{cantidad}" th:errorclass="is-invalid"
+                       min="1" step="1" inputmode="numeric">
+                <div class="invalid-feedback" th:errors="*{cantidad}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="costoUnitario" class="form-label">Costo unitario</label>
+                <input type="number" class="form-control" th:field="*{costoUnitario}" th:errorclass="is-invalid"
+                       min="0" step="0.01" inputmode="decimal">
+                <div class="invalid-feedback" th:errors="*{costoUnitario}"></div>
+                <div class="form-text">Si lo dejas vacío se usa el precio de compra del producto.</div>
+            </div>
+            <div class="col-md-8">
+                <label for="idProveedor" class="form-label">Proveedor</label>
+                <select class="form-select" th:field="*{idProveedor}" th:errorclass="is-invalid">
+                    <option value="">Sin proveedor</option>
+                    <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" th:href="@{/productos}">Cancelar</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1" aria-hidden="true"></i> Registrar entrada
+            </button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>
