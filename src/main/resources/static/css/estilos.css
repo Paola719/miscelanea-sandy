@@ -82,6 +82,17 @@ a {
     font-weight: 600;
 }
 
+/* Pantallas medianas (p. ej. 1366 px): icono arriba del texto para que las opciones quepan en un renglón */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .barra .nav-link {
+        flex-direction: column;
+        gap: 0;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+}
+
 .sesion {
     display: flex;
     flex-wrap: wrap;
