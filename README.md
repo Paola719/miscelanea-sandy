@@ -2,7 +2,21 @@
 
 Sistema web para el control de ventas e inventario de Miscelánea Sandy.
 
-> En desarrollo: todavía faltan las vistas, así que las pantallas no se pueden usar.
+## Funciones
+
+| Ruta | Qué hace | Roles |
+|---|---|---|
+| `/login` | Iniciar sesión | Todos |
+| `/productos` | Catálogo con buscador, categorías y alerta de stock bajo | `ADMIN`, `OPERADOR` |
+| `/productos/nuevo`, `/productos/{id}/editar` | Alta y edición de productos (con baja lógica desde el catálogo) | `ADMIN` |
+| `/ventas/nueva` | Punto de venta | `ADMIN`, `OPERADOR` |
+| `/ventas/{id}/nota` | Nota de venta imprimible | `ADMIN`, `OPERADOR` |
+| `/ventas/hoy` | Ventas del día | `ADMIN` |
+| `/ventas/corte` | Corte de caja por método de pago (`?fecha=AAAA-MM-DD`) | `ADMIN` |
+| `/entradas/nueva` | Registrar entrada de mercancía | `ADMIN` |
+| `/proveedores` | Listado, alta y edición de proveedores | `ADMIN` |
+
+Los reportes y la administración de usuarios todavía no existen (el enlace "Reportes" no abre ninguna pantalla).
 
 ## Requisitos
 
