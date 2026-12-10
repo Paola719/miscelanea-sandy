@@ -36,6 +36,13 @@ interface ProductoRepository : JpaRepository<Producto, Long> {
 interface VentaRepository : JpaRepository<Venta, Long> {
     fun findByFechaHoraBetweenOrderByFechaHoraDesc(desde: LocalDateTime, hasta: LocalDateTime): List<Venta>
     fun existsByFolio(folio: String): Boolean
+
+    // Trae la venta con sus líneas y productos para mostrar la nota
+    @Query(
+        "select v from Venta v join fetch v.usuario left join fetch v.detalles d " +
+            "left join fetch d.producto where v.id = :id order by d.id"
+    )
+    fun buscarConDetalle(@Param("id") id: Long): Venta?
 }
 
 interface DetalleVentaRepository : JpaRepository<DetalleVenta, Long>

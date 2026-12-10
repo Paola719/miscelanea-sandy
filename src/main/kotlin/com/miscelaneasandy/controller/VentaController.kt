@@ -5,6 +5,8 @@ import com.miscelaneasandy.model.MetodoPago
 import com.miscelaneasandy.model.StockInsuficienteException
 import com.miscelaneasandy.service.ProductoService
 import com.miscelaneasandy.service.VentaService
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -47,6 +49,7 @@ class VentaController(
         return try {
             val venta = ventaService.registrarVenta(usuario, formulario.partidas, formulario.metodoPago)
             redirect.addFlashAttribute("exito", "Venta ${venta.folio} registrada. Total: $${venta.total}")
+            redirect.addFlashAttribute("idNota", venta.id)
             "redirect:/ventas/nueva"
         } catch (e: StockInsuficienteException) {
             redirect.addFlashAttribute("error", e.message)
@@ -56,6 +59,18 @@ class VentaController(
             redirect.addFlashAttribute("error", e.message)
             "redirect:/ventas/nueva"
         }
+    }
+
+    // HU 14: nota de venta
+    @GetMapping("/{id}/nota")
+    fun nota(@PathVariable id: Long, model: Model, response: HttpServletResponse): String {
+        val venta = ventaService.buscarParaNota(id)
+        if (venta == null) {
+            response.status = HttpStatus.NOT_FOUND.value()
+            return "ventas/nota-no-encontrada"
+        }
+        model.addAttribute("venta", venta)
+        return "ventas/nota"
     }
 
     // HU 11: historial de ventas del día

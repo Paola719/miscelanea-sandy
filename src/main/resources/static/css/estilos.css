@@ -292,6 +292,43 @@ a {
     font-weight: 700;
 }
 
+/* ---------- Nota de venta ---------- */
+.nota {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+@media print {
+    .barra,
+    .pie,
+    .no-imprimir,
+    .titulo-pagina {
+        display: none !important;
+    }
+
+    html {
+        font-size: 80%;
+    }
+
+    body {
+        --bs-body-bg: #fff;
+    }
+
+    .pagina {
+        min-height: 0;
+    }
+
+    .contenido {
+        padding: 0;
+    }
+
+    .nota {
+        max-width: none;
+        border: 0;
+        box-shadow: none;
+    }
+}
+
 /* ---------- Inicio de sesión ---------- */
 .pagina-login {
     background: linear-gradient(135deg, var(--color-principal-suave), var(--color-fondo) 50%, var(--color-acento-suave));

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: cabecera('Venta no encontrada')}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('ventas')}"></nav>
+
+<main class="container contenido">
+    <div class="tarjeta estado-vacio">
+        <i class="bi bi-receipt" aria-hidden="true"></i>
+        <h1 class="h2">No encontramos esa venta</h1>
+        <p>Revisa el número: la nota que buscas no existe.</p>
+        <a class="btn btn-primary d-inline-flex align-items-center justify-content-center" th:href="@{/ventas/nueva}">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Volver al punto de venta
+        </a>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

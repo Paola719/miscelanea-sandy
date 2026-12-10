@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/layout :: cabecera('Nota de venta ' + ${venta.folio})}"></head>
+<body class="pagina">
+<nav th:replace="~{fragmentos/layout :: barra('ventas')}"></nav>
+
+<main class="container contenido">
+    <h1 th:replace="~{fragmentos/componentes :: titulo('Nota de venta', 'bi-file-earmark-text')}"></h1>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3 no-imprimir">
+        <a class="btn btn-outline-secondary" th:href="@{/ventas/hoy}" sec:authorize="hasRole('ADMIN')">
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>Ventas del día
+        </a>
+        <a class="btn btn-outline-secondary" th:href="@{/ventas/nueva}">
+            <i class="bi bi-cart3 me-1" aria-hidden="true"></i>Nueva venta
+        </a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            <i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir
+        </button>
+    </div>
+
+    <div class="tarjeta nota">
+        <h2 class="h4 text-center mb-3">Miscelánea Sandy</h2>
+        <dl class="row mb-3">
+            <dt class="col-5 col-sm-4">Folio</dt>
+            <dd class="col-7 col-sm-8" th:text="${venta.folio}">V-0</dd>
+            <dt class="col-5 col-sm-4">Fecha y hora</dt>
+            <dd class="col-7 col-sm-8"
+                th:text="${#temporals.format(venta.fechaHora, 'dd/MM/yyyy HH:mm')}">00/00/0000 00:00</dd>
+            <dt class="col-5 col-sm-4">Usuario</dt>
+            <dd class="col-7 col-sm-8" th:text="${venta.usuario.usuario}">usuario</dd>
+            <dt class="col-5 col-sm-4">Método de pago</dt>
+            <dd class="col-7 col-sm-8"
+                th:text="${#strings.capitalize(#strings.toLowerCase(venta.metodoPago.name()))}">Efectivo</dd>
+        </dl>
+
+        <div class="table-responsive">
+            <table class="table tabla">
+                <thead>
+                <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="text-end">Cantidad</th>
+                    <th scope="col" class="text-end">P. unitario</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${venta.detalles}">
+                    <td th:text="${d.producto.nombre}">Producto</td>
+                    <td class="text-end" th:text="${d.cantidad}">1</td>
+                    <td class="text-end"
+                        th:text="'$' + ${#numbers.formatDecimal(d.precioUnitario, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td class="text-end"
+                        th:text="'$' + ${#numbers.formatDecimal(d.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between resumen-total mt-3">
+            <span>Total</span>
+            <span th:text="'$' + ${#numbers.formatDecimal(venta.total, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos/layout :: pie}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

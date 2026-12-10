@@ -223,7 +223,13 @@ class VentaTest {
     fun `despues de una venta registrada la pantalla queda vacia`() {
         val refresco = producto("Coca Cola 600 ml", "18.00", 10)
 
-        registrar(refresco to 1).andExpect { flash { attributeCount(1) } }
+        // Solo viajan el mensaje y el id para la nota: nada de la venta capturada
+        registrar(refresco to 1).andExpect {
+            flash {
+                attributeCount(2)
+                attributeExists("exito", "idNota")
+            }
+        }
 
         puntoDeVenta().andExpect { content { string(not(containsString("partida-previa"))) } }
     }

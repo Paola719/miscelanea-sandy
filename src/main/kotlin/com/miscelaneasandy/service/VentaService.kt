@@ -64,6 +64,10 @@ class VentaService(
             fecha.atStartOfDay(), fecha.plusDays(1).atStartOfDay()
         )
 
+    // HU 14: venta completa para la nota; null si no existe
+    @Transactional(readOnly = true)
+    fun buscarParaNota(id: Long): Venta? = ventaRepository.buscarConDetalle(id)
+
     // Folio legible con fecha y hora, p. ej. V-20261020101500123
     private fun generarFolio(): String {
         var folio = "V-" + LocalDateTime.now().format(formatoFolio)

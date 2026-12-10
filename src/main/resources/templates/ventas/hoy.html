@@ -33,6 +33,7 @@
                     <th scope="col">Hora</th>
                     <th scope="col">Usuario</th>
                     <th scope="col" class="text-end">Total</th>
+                    <th scope="col" class="text-end">Nota</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -42,6 +43,10 @@
                     <td th:text="${v.usuario.usuario}">usuario</td>
                     <td class="text-end"
                         th:text="'$' + ${#numbers.formatDecimal(v.total, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary" th:href="@{/ventas/{id}/nota(id=${v.id})}"
+                           th:attr="aria-label='Ver nota ' + ${v.folio}">Ver nota</a>
+                    </td>
                 </tr>
                 </tbody>
             </table>
