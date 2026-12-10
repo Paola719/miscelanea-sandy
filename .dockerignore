@@ -1,0 +1,13 @@
+target
+out
+.git
+.idea
+.vscode
+.kotlin
+.claude
+*.iml
+*.md
+docs
+**/.env
+**/*.log
+**/application-local.properties
